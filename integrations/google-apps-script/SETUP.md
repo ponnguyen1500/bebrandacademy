@@ -11,7 +11,8 @@ Website chỉ hiển thị gửi thành công khi nhận xác nhận `persisted:
 - [Google Sheet nhận đăng ký](https://docs.google.com/spreadsheets/d/15lgn_lzyb6CQxDflAzLBkS0yO49X-Ddq4vCW3L6A_9E/edit) thuộc tài khoản Google Pon đã chọn, truy cập hạn chế và nằm trong thư mục `ChatGPT`. Template đã được nhập; tab `DangKy` có `gid: 1740689973`, tab `HuongDan` có `gid: 224649270`. Đã đối chiếu đủ 19 tiêu đề; spreadsheet đang dùng GMT+7 Hà Nội.
 - [Apps Script gắn với Sheet](https://script.google.com/u/0/home/projects/1iuzrA2FxT5ZP-O4oeaFlp7pmxSRotteIMOWcNCH7xq1WU0IewshwMedU/edit) đã lưu toàn bộ `Code.gs`, đối chiếu bản sao trong editor với source và lưu ba Script properties bên dưới. Secret chỉ nằm trong cấu hình, không có trong repository.
 - Project Netlify `tiny-ganache-47e6c0` đã có `TALKSHOW_REGISTRATION_SECRET`, đánh dấu secret cho **Production** và **Deploy Previews**. Chưa có `TALKSHOW_APPS_SCRIPT_URL`.
-- **Bộ nhận đăng ký chưa được kích hoạt công khai.** Automatic approval review đã từ chối lưu cấu hình web app `ANYONE_ANONYMOUS` vì chưa có chấp thuận cụ thể cho quyền truy cập công khai. Manifest hiện tại giữ timezone, V8 và scope Sheets, **không có trường `webapp`**. Không tự thêm lại cấu hình này hoặc triển khai public trước khi được chấp thuận rõ ràng.
+- **Pon đã chấp thuận rõ ràng bộ nhận Apps Script public anonymous có shared secret, trong khi Google Sheet vẫn riêng tư.** Code, ba Script properties và manifest live đã được lưu. Manifest có `webapp: { executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' }` cùng timezone, V8 và scope Sheets đã quy định.
+- **Deployment đang chờ Pon cấp quyền Google OAuth.** Google hiện thông báo “hasn't verified this app”; người dùng cần trực tiếp kiểm tra và hoàn tất bước đồng ý cấp quyền. Bộ nhận chưa được xác nhận kích hoạt; chưa có kết quả gửi đăng ký thành công.
 - Chưa có URL receiver `/exec` và chưa hoàn tất kiểm tra website → Sheet. Health check, nếu có ở bước sau, không thay thế việc kiểm tra ghi một dòng thực tế.
 
 ## Cấu hình Apps Script
@@ -27,7 +28,7 @@ Website chỉ hiển thị gửi thành công khi nhận xác nhận `persisted:
 | `TALKSHOW_SHEET_NAME` | `DangKy` |
 | `TALKSHOW_REGISTRATION_SECRET` | Đã lưu; nếu cần thay mới phải dùng chuỗi ngẫu nhiên 32–200 ký tự chữ/số, `_`, `-`, đồng bộ với Netlify |
 
-5. **Chỉ thực hiện sau khi có chấp thuận cụ thể cho bộ nhận public:** chọn **Deploy → New deployment → Web app**, **Execute as: Me**, **Who has access: Anyone** (không yêu cầu đăng nhập). Chủ tài khoản cấp quyền truy cập Sheets cho mã đã kiểm tra. Quyền gọi bộ nhận này cho phép Netlify gửi đăng ký bằng shared secret; Google Sheet vẫn giữ truy cập hạn chế. Hiện bước này đang chờ chấp thuận.
+5. Cấu hình public đã được Pon chấp thuận: **Deploy → New deployment → Web app**, **Execute as: Me**, **Who has access: Anyone** (không yêu cầu đăng nhập). Chủ tài khoản trực tiếp cấp quyền truy cập Sheets cho mã đã kiểm tra khi Google yêu cầu. Quyền gọi bộ nhận này cho phép Netlify gửi đăng ký bằng shared secret; Google Sheet vẫn giữ truy cập hạn chế. Deployment hiện đã bắt đầu và đang chờ hoàn tất Google OAuth, chưa có URL `/exec`.
 6. Lưu URL chính thức dạng `https://script.google.com/macros/s/<deployment-id>/exec`, không dùng URL `/dev` hay URL chứa `/u/0/`. Mỗi lần sửa Apps Script cần cập nhật deployment lên phiên bản mới. Không chạy `doPost` trực tiếp bằng nút Run: hàm cần dữ liệu HTTP POST. Mở `/exec` bằng GET chỉ trả health metadata, chưa chứng minh đã ghi được vào Sheet.
 
 ## Cấu hình Netlify
@@ -36,7 +37,7 @@ Thêm runtime environment variables bằng Netlify UI, CLI hoặc API:
 
 | Variable | Giá trị |
 | --- | --- |
-| `TALKSHOW_APPS_SCRIPT_URL` | Chưa cài; thêm URL `/exec` sau khi deployment receiver được chấp thuận và hoàn tất |
+| `TALKSHOW_APPS_SCRIPT_URL` | Chưa cài; thêm URL `/exec` sau khi người dùng hoàn tất Google OAuth và deployment receiver thành công |
 | `TALKSHOW_REGISTRATION_SECRET` | Đã cài cho Production/Deploy Previews, cùng secret với Apps Script |
 | `TALKSHOW_ALLOWED_ORIGINS` | Tùy chọn: các origin HTTPS khác, ngăn cách dấu phẩy |
 
