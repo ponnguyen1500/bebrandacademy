@@ -178,10 +178,16 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
           <div className="bb-section-heading"><p className="bb-eyebrow">Giá &amp; chính sách ưu đãi</p><h2 id="pricing-title">Chọn cách tham gia phù hợp</h2><p>{content.pricing.introduction}</p></div>
           <div className="bb-pricing-grid">{content.pricing.options.map(plan => <article key={plan.id} className={`bb-price-card${plan.id === 'series' ? ' bb-price-series' : ''}`}>
             <h3>{plan.title}</h3>
-            {plan.amount ? <p className="bb-price"><strong>{plan.amount.toLocaleString('vi-VN')}</strong><span>VNĐ / {plan.unit}</span></p> : <p className="bb-price bb-group-price"><strong>Ưu đãi theo nhóm</strong></p>}
+            {plan.amount ? <p className="bb-price">
+              <span className="bb-price-amounts">
+                {plan.originalAmount && <span className="bb-price-previous"><del><span className="bb-sr-only">Giá gốc </span>{plan.originalAmount.toLocaleString('vi-VN')}</del><span className="bb-price-arrow" aria-hidden="true">→</span></span>}
+                <strong>{plan.originalAmount && <span className="bb-sr-only">Giá combo </span>}{plan.amount.toLocaleString('vi-VN')}</strong>
+              </span>
+              <span className="bb-price-unit">VNĐ / {plan.unit}</span>
+            </p> : <p className="bb-price bb-group-price"><strong>Ưu đãi theo nhóm</strong></p>}
             <p>{plan.description}</p>
             {plan.tiers && <dl className="bb-group-tiers">{plan.tiers.map(tier => <div key={tier.label}><dt>{tier.label}</dt><dd>Giảm {tier.discountPercent}%</dd></div>)}</dl>}
-            <SectionLink className={`bb-button${plan.id !== 'series' ? ' bb-button-outline' : ''}`} section="dang-ky" onNavigate={go} onSelect={() => selectPlan(plan.id)}>{plan.id === 'group' ? 'Hỏi giá theo nhóm' : plan.id === 'series' ? 'Chọn cả chuỗi' : 'Chọn buổi lẻ'}</SectionLink>
+            <SectionLink className={`bb-button${plan.id !== 'series' ? ' bb-button-outline' : ''}`} section="dang-ky" onNavigate={go} onSelect={() => selectPlan(plan.id)}>{plan.id === 'group' ? 'Hỏi giá theo nhóm' : plan.id === 'series' ? 'Chọn combo buổi 2-3-4' : 'Chọn buổi lẻ'}</SectionLink>
           </article>)}</div>
           <p className="bb-pricing-note">Liên hệ Bê Brand để xác nhận quyền lợi của buổi đã diễn ra và các điều kiện ưu đãi theo nhóm.</p>
         </div>
@@ -200,7 +206,7 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
           <div className="bb-registration-panel">
             <SelectField id="registration-plan" label="Hình thức bạn quan tâm" value={selection.plan} onChange={event => selectPlan(event.target.value)}>
               <option value="">Mình cần tư vấn thêm</option>
-              {content.pricing.options.map(plan => <option key={plan.id} value={plan.id}>{plan.title}{plan.amount ? ` · ${plan.amount.toLocaleString('vi-VN')}đ` : ''}</option>)}
+              {content.pricing.options.map(plan => <option key={plan.id} value={plan.id}>{plan.title}{plan.amount && plan.id !== 'series' ? ` · ${plan.amount.toLocaleString('vi-VN')}đ` : ''}</option>)}
             </SelectField>
             {selection.plan !== 'series' && <SelectField id="registration-session" label="Buổi bạn quan tâm" value={selection.session} onChange={event => setSelection(current => ({ ...current, session: event.target.value }))}>
               <option value="">Chưa chọn buổi</option>

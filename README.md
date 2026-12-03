@@ -14,7 +14,9 @@ Việc đóng trang nằm ở cả điều hướng giao diện và xử lý URL
 
 ## Nguồn nội dung
 
-Nội dung lấy từ tab **Talkshow 5 buổi** trong [Brief Content Landing Page](https://docs.google.com/spreadsheets/d/1ptbDC3wQjYePqZsAUWxHTE4umDADwebu0Ah6VdfRcZw/edit?gid=0#gid=0), bản chụp ngày **03/12/2026**. Website dùng dữ liệu tĩnh trong repository, không tự đồng bộ khi Sheet thay đổi. Các trường `sourceCells` ghi ô nguồn để đối chiếu.
+Nội dung ban đầu lấy từ tab **Talkshow 5 buổi** trong [Brief Content Landing Page](https://docs.google.com/spreadsheets/d/1ptbDC3wQjYePqZsAUWxHTE4umDADwebu0Ah6VdfRcZw/edit?gid=0#gid=0), bản chụp ngày **03/12/2026**. Website dùng dữ liệu tĩnh trong repository, không tự đồng bộ khi Sheet thay đổi. Các trường `sourceCells` ghi ô nguồn ban đầu để đối chiếu.
+
+Yêu cầu trực tiếp của Pon Nguyễn ngày **04/12/2026** cập nhật câu chữ phần đối tượng, chủ đề buổi 04 và gói **Combo buổi 2-3-4**. Các thay đổi này được ghi riêng tại `source.userOverrides`, ưu tiên hơn bản chụp Sheet cũ; không phải nội dung được đọc lại từ Sheet.
 
 Ưu tiên cột **E — Content detail**. C8 bổ sung câu trả lời FAQ về record/slide; D2 bổ sung hình thức online qua Zoom cho buổi 01–04 và offline cho buổi 05. Đã bỏ lời nhắc cũ “chiều mai” cùng các ghi chú giao việc nội bộ.
 
@@ -28,7 +30,9 @@ Nội dung lấy từ tab **Talkshow 5 buổi** trong [Brief Content Landing Pag
 
 Ngày và giờ được lưu riêng, dùng múi giờ `Asia/Ho_Chi_Minh`. Không tự suy ra lịch còn thiếu.
 
-Giá theo E7: **299.000 VNĐ/buổi**, **849.000 VNĐ/cả chuỗi**; nhóm 2 người giảm 5%, nhóm 3 người giảm 15%, nhóm từ 5 người giảm 20%. Sheet chưa quy định nhóm 4 người hoặc cơ sở tính giá giảm theo nhóm nên không tự bổ sung hay tính số tiền phải trả.
+Chủ đề buổi 04 đã được cung cấp: **Branding & Performance: Chơi game kinh doanh, chiến thuật hay may rủi**. Chuỗi chương trình vẫn gồm 5 buổi; combo bán hiện tại áp dụng cho các buổi 02, 03 và 04.
+
+Giá lẻ theo E7 giữ **299.000 VNĐ/buổi**. Theo yêu cầu mới, **Combo buổi 2-3-4** có giá gốc **897.000 VNĐ**, giá combo **849.000 VNĐ / 3 buổi**. Khóa nội bộ `series` được giữ để tương thích luồng chọn gói; nhãn hiển thị và `sessionIds` xác định đúng combo 02–03–04. Nhóm 2 người giảm 5%, nhóm 3 người giảm 15%, nhóm từ 5 người giảm 20%. Sheet chưa quy định nhóm 4 người hoặc cơ sở tính giá giảm theo nhóm nên không tự bổ sung hay tính số tiền phải trả.
 
 Quyền lợi buổi 05 dùng E6: **tặng khi mua đủ ba buổi hoặc mua theo gói**. C6 dùng từ “tham dự đủ 3 buổi”; hiện ưu tiên nội dung hoàn chỉnh ở E6 và cần thống nhất điều kiện này khi cập nhật chính sách.
 
@@ -39,7 +43,7 @@ Phần đăng ký giữ lựa chọn buổi/gói trong giao diện, sau đó m�
 Các phần chưa có dữ liệu được giữ đúng mức thông tin đã cung cấp:
 
 - Key visual chuỗi Talkshow tỷ lệ **4:3** và ảnh recap buổi 01 tỷ lệ **16:9**: dùng khung ảnh nét đứt với mô tả ngắn, chờ file chính thức.
-- Chủ đề buổi 04 và 05; ngày, giờ, địa điểm offline và tên hai khách mời của buổi 05: chưa công bố.
+- Chủ đề, ngày, giờ, địa điểm offline và tên hai khách mời của buổi 05: chưa công bố.
 - Nội dung giới thiệu Bê Brand/BrandBAE, quan hệ giữa hai bên và URL đăng ký chính thức: chưa được cung cấp; không tự viết thêm thông tin thương hiệu hay tạo đích đăng ký.
 
 ## Nhận diện và kiểm tra

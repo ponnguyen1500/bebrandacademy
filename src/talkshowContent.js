@@ -1,12 +1,26 @@
 // Prepared public content from the supplied Talkshow sheet.
-// sourceCells refer to the sheet in source; internal briefs are excluded.
+// sourceCells refer to the original sheet snapshot; source.userOverrides records
+// later direct user corrections. Internal briefs are excluded.
 export const talkshowContent = {
   "source": {
     "url": "https://docs.google.com/spreadsheets/d/1ptbDC3wQjYePqZsAUWxHTE4umDADwebu0Ah6VdfRcZw/edit",
     "sheet": "Talkshow 5 buổi",
     "readRange": "A1:J60",
     "snapshotDate": "2026-12-03",
-    "primaryContentColumn": "E"
+    "primaryContentColumn": "E",
+    "userOverrides": [
+      {
+        "date": "2026-12-04",
+        "source": "Yêu cầu chỉnh sửa trực tiếp của Pon Nguyễn",
+        "fields": [
+          "audience.*.reason",
+          "audience.audience-3.needs",
+          "sessions.04.title",
+          "pricing.introduction",
+          "pricing.options.series"
+        ]
+      }
+    ]
   },
   "series": {
     "title": "Branding & Performance Foundation",
@@ -32,7 +46,7 @@ export const talkshowContent = {
       "id": "audience-1",
       "title": "Brander/Marketer trẻ",
       "needs": "Dành cho các bạn newbie hoặc các bạn trẻ đã có một khoảng thời gian làm việc trong vị trí Branding/Performance nói riêng và ngành Marketing nói chung. Với mong muốn bổ sung kiến thức nền tảng, mở rộng góc nhìn, tìm kiếm những phương pháp phù hợp nhằm ứng dụng và phát triển trong công việc.",
-      "reason": "Tọa đàm giúp người tham gia được hệ thống hóa kiến thức, hiểu rõ hơn về mối liên hệ giữa Branding và Performance trong thời đại số từ đó có thêm cơ sở để phát triển chuyên môn của bản thân.",
+      "reason": "Chuỗi hội thảo giúp Brander/Marketer trẻ hệ thống hóa kiến thức, hiểu rõ hơn về mối liên hệ giữa Branding và Performance trong thời đại số, từ đó có thêm cơ sở để phát triển chuyên môn của bản thân.",
       "sourceCells": [
         "E3"
       ]
@@ -41,7 +55,7 @@ export const talkshowContent = {
       "id": "audience-2",
       "title": "Nhân sự cấp cao (level M&C)",
       "needs": "Dành cho cấp quản lý và lãnh đạo đang phụ trách hoạch định chiến lược tổng thể, triển khai kế hoạch và điều hành đội ngũ. Mong muốn có tư duy chính xác và phù hợp hơn trong quá trình đưa ra định hướng, quản lý và đánh giá hiệu quả.",
-      "reason": "Tọa đàm giúp người tham gia kết nối tư duy chiến lược với hoạt động thực tiễn, từ đó có thêm cơ sở để đưa ra những quyết định Marketing phù hợp với mục tiêu doanh nghiệp.",
+      "reason": "Chuỗi hội thảo giúp nhân sự cấp C & M kết nối tư duy chiến lược với hoạt động thực tiễn, từ đó có thêm cơ sở để đưa ra những quyết định Marketing phù hợp với mục tiêu doanh nghiệp.",
       "sourceCells": [
         "E3"
       ]
@@ -49,8 +63,8 @@ export const talkshowContent = {
     {
       "id": "audience-3",
       "title": "Chủ doanh nghiệp (Founder/Owner)",
-      "needs": "Dành cho những người trực tiếp đầu tư và chịu trách nhiệm về thương hiệu, doanh nghiệp, mong muốn hiểu rõ hơn các hoạt động Marketing đang được triển khai và giá trị thực tế mà chúng mang lại.",
-      "reason": "Tọa đàm mang đến góc nhìn từ nhiều khía cạnh về cả thương hiệu lẫn hiệu quả kinh doanh trong doanh nghiệp, hỗ trợ Founder/Owner hiểu rõ hơn những gì doanh nghiệp đang mắc phải, đang làm tốt và phát triển những giá trị mà các hoạt động Marketing hướng đến.",
+      "needs": "Dành cho những anh/chị trực tiếp đầu tư và chịu trách nhiệm về thương hiệu, doanh nghiệp, mong muốn hiểu rõ hơn các hoạt động Marketing đang được triển khai và giá trị thực tế mà chúng mang lại.",
+      "reason": "Chuỗi hội thảo mang đến góc nhìn từ nhiều khía cạnh về cả thương hiệu lẫn hiệu quả kinh doanh trong doanh nghiệp, hỗ trợ Founder/Owner hiểu rõ hơn những gì doanh nghiệp đang mắc phải, đang làm tốt và phát triển những giá trị mà các hoạt động Marketing hướng đến.",
       "sourceCells": [
         "E3"
       ]
@@ -117,7 +131,7 @@ export const talkshowContent = {
     },
     {
       "id": "04",
-      "title": "Chủ đề sẽ được công bố sau",
+      "title": "Branding & Performance: Chơi game kinh doanh, chiến thuật hay may rủi",
       "dateISO": "2026-12-26",
       "startTime": "13:00",
       "endTime": "16:00",
@@ -198,7 +212,7 @@ export const talkshowContent = {
     }
   ],
   "pricing": {
-    "introduction": "Tùy theo nhu cầu tìm hiểu và kế hoạch tham gia, các bạn có thể lựa chọn đăng ký từng buổi, toàn bộ chuỗi Talkshow hoặc đăng ký theo nhóm để nhận ưu đãi hấp dẫn.",
+    "introduction": "Tùy theo nhu cầu tìm hiểu và kế hoạch tham gia, các bạn có thể lựa chọn đăng ký từng buổi, combo buổi 2-3-4 hoặc đăng ký theo nhóm để nhận ưu đãi hấp dẫn.",
     "options": [
       {
         "id": "single",
@@ -214,12 +228,18 @@ export const talkshowContent = {
       },
       {
         "id": "series",
-        "title": "Cả chuỗi",
+        "title": "Combo buổi 2-3-4",
+        "originalAmount": 897000,
         "amount": 849000,
         "currency": "VND",
-        "unit": "cả chuỗi",
-        "priceLabel": "849.000 VNĐ / cả chuỗi",
-        "description": "Lựa chọn dành cho người muốn theo dõi đầy đủ hành trình 5 buổi, tiếp cận các kiến thức nền tảng và mở rộng góc nhìn xuyên suốt về Branding & Performance.",
+        "unit": "3 buổi",
+        "priceLabel": "849.000 VNĐ / 3 buổi",
+        "sessionIds": [
+          "02",
+          "03",
+          "04"
+        ],
+        "description": "Lựa chọn dành cho người muốn theo dõi trọn vẹn hành trình chuỗi hội thảo, tiếp cận các kiến thức nền tảng và mở rộng góc nhìn xuyên suốt về Branding & Performance.",
         "sourceCells": [
           "E7"
         ]
