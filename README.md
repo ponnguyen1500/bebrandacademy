@@ -1,45 +1,60 @@
-# Bê Brand Academy — Website Placeholder + Flow
+# Bê Brand Academy — Chuỗi Talkshow 5 buổi
 
-Website công khai đang hoàn thiện nội dung. Bản này giữ cấu trúc 17 mẫu trang / 95 section, placeholder nội dung ngắn và khung ảnh nét đứt; không tự bổ sung giá, lịch, quyền lợi hay thông tin thương mại chưa xác nhận.
+Bản mã nguồn này được cấu hình để chỉ hiển thị landing page **Branding & Performance Foundation** tại `/#/talkshow`. Các trang còn lại tạm đóng trong thời gian chuẩn bị nội dung. README mô tả phiên bản mã nguồn; website public chỉ thay đổi sau khi bản cập nhật được triển khai thành công.
 
-## Cấu trúc mã nguồn
+## Điều hướng và mã nguồn
 
-- `src/reviewPages.js`: cấu trúc trang, section, mô tả nội dung/ảnh, tỷ lệ ảnh và liên kết. Mã Pxx-Sxx chỉ dùng làm định danh nội bộ.
-- `src/App.jsx`: điều hướng bằng hash, các component dùng chung, chuỗi Talkshow 5 buổi và lựa chọn nhu cầu liên hệ.
-- `src/styles.css`: giao diện sáng/tối, màu nhận diện và texture. Headline ưu tiên Clash Display nếu có font hợp lệ; fallback Be Vietnam Pro. Body dùng Roboto Slab. Repository chưa kèm file Clash Display.
-- `src/content.js`: hiện chỉ dùng `identity`; nội dung Talkshow cũ trong file không tự được công bố.
+- `src/App.jsx` chỉ mở trang Talkshow. `src/talkshowRouting.js` đưa URL trang cũ về `/#/talkshow` và xử lý liên kết đến từng section.
+- `src/TalkshowPage.jsx` hiển thị nội dung và luồng chọn buổi/gói ngay trong landing page.
+- `src/talkshowContent.js` chứa nội dung đã chuẩn bị, tách khỏi giao diện.
+- `src/archive/MultipageApp.jsx` lưu ứng dụng nhiều trang trước đây. `src/reviewPages.js` và `src/content.js` được giữ để khôi phục sau, không được import vào ứng dụng Talkshow đang dùng.
+- `netlify.toml` có chuyển hướng tạm thời `302` cho URL trang cũ và các bản preview cũ. Logo, texture và các asset phục vụ landing page vẫn truy cập được.
 
-Đã bỏ thanh duyệt, mã section hiển thị, danh mục duyệt ở footer và ngôn ngữ duyệt nội bộ. Footer thương hiệu, liên hệ và điều hướng thông thường được giữ lại.
+Việc đóng trang nằm ở cả điều hướng giao diện và xử lý URL, không chỉ ẩn mục trên menu. Đây là chế độ xuất bản một landing page, không phải cơ chế đăng nhập hay phân quyền.
 
-## Logo và background
+## Nguồn nội dung
 
-Header/footer dùng `public/logos/logo-light.svg` sẵn có trong repository, với nền ngoài trong suốt; không dùng PNG có nền chữ nhật. Các asset logo gốc được giữ nguyên. Kích thước hiển thị: cao 64 px ở header, 80 px ở footer, chiều rộng theo tỷ lệ gốc.
+Nội dung lấy từ tab **Talkshow 5 buổi** trong [Brief Content Landing Page](https://docs.google.com/spreadsheets/d/1ptbDC3wQjYePqZsAUWxHTE4umDADwebu0Ah6VdfRcZw/edit?gid=0#gid=0), bản chụp ngày **03/12/2026**. Website dùng dữ liệu tĩnh trong repository, không tự đồng bộ khi Sheet thay đổi. Các trường `sourceCells` ghi ô nguồn để đối chiếu.
 
-Hai texture mới được tạo bằng Imagegen dựa trên chất giấy của hai background Talkshow do Founder cung cấp, không chứa logo, mascot hay chữ. Bản PNG 1254 × 1254 px được chuyển WebP chất lượng 92, không đổi kích thước:
+Ưu tiên cột **E — Content detail**. C8 bổ sung câu trả lời FAQ về record/slide; D2 bổ sung hình thức online qua Zoom cho buổi 01–04 và offline cho buổi 05. Đã bỏ lời nhắc cũ “chiều mai” cùng các ghi chú giao việc nội bộ.
 
-| Asset đang sử dụng | Kích thước | Dung lượng |
+| Buổi | Ngày | Giờ Việt Nam |
 | --- | --- | --- |
-| `public/textures/paper-cream-v2.webp` | 1254 × 1254 px | 59.726 byte |
-| `public/textures/paper-charcoal-v2.webp` | 1254 × 1254 px | 75.260 byte |
+| 01 | 21/11/2026 | 14:00–17:00 |
+| 02 | 12/12/2026 | 14:00–17:00 |
+| 03 | 19/12/2026 | 14:00–17:00 |
+| 04 | 26/12/2026 | 13:00–16:00 |
+| 05 | Chưa công bố | Chưa công bố |
 
-Nền sáng dùng một lớp nền cố định theo viewport. Các khối nền tối dùng `cover` và `no-repeat`. Không còn lặp các ô crop 320 × 320 px. Các texture cũ được giữ trong source nhưng không còn được CSS tham chiếu.
+Ngày và giờ được lưu riêng, dùng múi giờ `Asia/Ho_Chi_Minh`. Không tự suy ra lịch còn thiếu.
 
-## Luồng liên hệ công khai
+Giá theo E7: **299.000 VNĐ/buổi**, **849.000 VNĐ/cả chuỗi**; nhóm 2 người giảm 5%, nhóm 3 người giảm 15%, nhóm từ 5 người giảm 20%. Sheet chưa quy định nhóm 4 người hoặc cơ sở tính giá giảm theo nhóm nên không tự bổ sung hay tính số tiền phải trả.
 
-Khách có thể chọn nhu cầu, buổi Talkshow và phương án quan tâm, sau đó mở fanpage Bê Brand bằng nút **Liên hệ Bê Brand qua Facebook**. Các lựa chọn hiện chỉ phục vụ giao diện, không tự gửi sang Facebook.
+Quyền lợi buổi 05 dùng E6: **tặng khi mua đủ ba buổi hoặc mua theo gói**. C6 dùng từ “tham dự đủ 3 buổi”; hiện ưu tiên nội dung hoàn chỉnh ở E6 và cần thống nhất điều kiện này khi cập nhật chính sách.
 
-Không có form thu thập họ tên/email/số điện thoại, backend nhận đăng ký, thanh toán hay thông báo đăng ký thành công giả. Route `/thanks` được giữ như một trang kết nối trung tính; không xác nhận đã gửi dữ liệu. Khi đổi nhu cầu khỏi Talkshow, lựa chọn buổi/gói được xóa.
+## Đăng ký và dữ liệu còn thiếu
 
-Buổi 01 đã diễn ra, không mở bán. Buổi 02–05 chưa công bố lịch. Thông tin giá và quyền lợi tiếp tục là placeholder.
+Phần đăng ký giữ lựa chọn buổi/gói trong giao diện, sau đó mở [Facebook chính thức của Bê Brand](https://www.facebook.com/BEBrand.branding). Lựa chọn không tự gửi sang Facebook. Hiện chưa có backend nhận đăng ký, thanh toán hoặc xác nhận đã đăng ký thành công.
 
-## Chạy và triển khai
+Các phần chưa có dữ liệu được giữ đúng mức thông tin đã cung cấp:
+
+- Key visual chuỗi Talkshow tỷ lệ **4:3** và ảnh recap buổi 01 tỷ lệ **16:9**: dùng khung ảnh nét đứt với mô tả ngắn, chờ file chính thức.
+- Chủ đề buổi 04 và 05; ngày, giờ, địa điểm offline và tên hai khách mời của buổi 05: chưa công bố.
+- Nội dung giới thiệu Bê Brand/BrandBAE, quan hệ giữa hai bên và URL đăng ký chính thức: chưa được cung cấp; không tự viết thêm thông tin thương hiệu hay tạo đích đăng ký.
+
+## Nhận diện và kiểm tra
+
+Giữ logo có sẵn, bảng màu nhận diện và hai texture `paper-cream-v2.webp` / `paper-charcoal-v2.webp`. GTM trong `index.html` được giữ nguyên. Không đưa các công cụ duyệt nội dung hoặc ghi chú nội bộ ra giao diện công khai.
 
 ```sh
 npm ci
 npm run dev
+node --test tests/talkshowRouting.test.mjs
 npm run build
 ```
 
-Netlify giữ cấu hình build `npm run build`, publish `dist` và SPA fallback trong `netlify.toml`. GTM trong `index.html` được giữ nguyên.
+Netlify build bằng `npm run build` và xuất thư mục `dist`. Kiểm tra liên kết cũ, liên kết section, giao diện desktop/mobile và nút Facebook bằng bản build hiện tại; các file preview lưu từ trước không đại diện cho phiên bản này.
 
-`PREVIEW-WITHOUT-NPM.html` và `PREVIEW-SCREENSHOT.jpg` là bản lưu cũ, không phản ánh giao diện hiện tại. Dùng bản build từ source để kiểm tra website.
+## Khôi phục toàn website
+
+Khi nội dung các trang đã được duyệt, nối lại ứng dụng nhiều trang từ `src/archive/MultipageApp.jsx` cùng các import liên quan, khôi phục điều hướng và bỏ các chuyển hướng tạm trong `netlify.toml`. Sau đó kiểm tra lại tất cả route và build trước khi triển khai. Không chỉ mở menu khi nội dung trang vẫn chưa sẵn sàng.

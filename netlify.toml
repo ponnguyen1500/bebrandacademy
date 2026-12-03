@@ -3,7 +3,224 @@
   command = "npm run build"
   publish = "dist"
 
-# Future-proof navigation if the website adds client-side routes.
+# Only the Talkshow landing page is public. These temporary exact-path
+# redirects preserve archived source without exposing old pages or previews.
+# force is deliberately limited to page URLs, never asset wildcards.
+
+[[redirects]]
+  from = "/PREVIEW-WITHOUT-NPM.html"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/PREVIEW-WITHOUT-NPM"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/PREVIEW-SCREENSHOT.jpg"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/about"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/academy"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/academy/course"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/mentors"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/mentors/profile"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/showcase"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/showcase/project"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/journal"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/journal/article"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/community"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/contact"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/thanks"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/policies"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/khoa-hoc"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/ve-be-brand"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/su-kien"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/kien-thuc"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/cong-dong"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/lien-he"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/cam-on"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/chinh-sach"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/register/options"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/register/form"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/register/confirmation"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/talkshow/chuoi-5-buoi"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/talkshow"
+  to = "/#/talkshow"
+  status = 302
+  force = true
+
+# Historical session links continue at the matching section of the same page.
+
+[[redirects]]
+  from = "/talkshow/01"
+  to = "/#/talkshow?section=da-dien-ra"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/talkshow/02"
+  to = "/#/talkshow?section=sap-dien-ra"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/talkshow/03"
+  to = "/#/talkshow?section=sap-dien-ra"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/talkshow/04"
+  to = "/#/talkshow?section=sap-dien-ra"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/talkshow/05"
+  to = "/#/talkshow?section=sap-dien-ra"
+  status = 302
+  force = true
+
+# Keep actual JS, CSS, logos and textures accessible. The single-page app
+# normalizes old hash routes and any remaining page path after this fallback.
 [[redirects]]
   from = "/*"
   to = "/index.html"
