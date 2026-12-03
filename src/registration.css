@@ -38,6 +38,7 @@
 .talkshow-site .bb-reg-download-qr { background: transparent; cursor: pointer; display: block; width: fit-content; margin: 12px auto 0; padding: 6px 12px; color: var(--bb-accent); border: 1px solid var(--bb-rule); font: 600 .875rem/1.6 var(--headline); text-align: center; text-decoration: none; }
 .bb-reg-download-qr:hover { border-color: var(--bb-accent); text-decoration: underline; }
 .bb-reg-download-qr:focus-visible { outline: 2px solid var(--bb-accent); outline-offset: 3px; }
+.talkshow-site .bb-reg-qr-toggle { margin-top: 4px; padding: 2px 4px; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
 .talkshow-site .bb-reg-qr-help { border: 1px dashed var(--bb-rule); padding: 18px; font-size: .875rem; line-height: 1.7; color: var(--bb-muted); margin: 22px 0; }
 .bb-reg-bank { margin: 22px 0; }
 .bb-reg-bank > div { display: grid; gap: 4px; margin-top: 16px; }
