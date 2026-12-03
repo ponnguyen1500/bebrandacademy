@@ -82,25 +82,37 @@ test('function sends normalized allowed fields and waits for persisted acknowled
 });
 
 test('function refuses unconfirmed, malformed, mismatched and failed upstream receipts', async () => {
-  for (const body of [{ ok: true }, { ...receipt, persisted: false }, { ...receipt, registrationId: 'wrong' }, { ...receipt, duplicate: undefined }, { ok: false, code: 'write_failed' }]) {
-    const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => json(body) });
+  for (const body of [{ ok: true }, { ...receipt, persisted: false }, { ...receipt, registrationId: 'wrong' }, { ...receipt, duplicate: undefined }, ...['write_failed', 'schema_mismatch', 'validation_failed', 'unauthorized', 'busy'].map(code => ({ ok: false, code }))]) {
+    let calls = 0;
+    const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => { calls++; return json(body); } });
     const response = await handler(request());
     assert.equal(response.status, 502);
     assert.equal((await response.json()).ok, false);
+    assert.equal(calls, 1, 'definitive receipts must never be retried');
   }
-  const malformed = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => new Response('<html>Sign in</html>') });
+  let malformedCalls = 0;
+  const malformed = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => { malformedCalls++; return new Response('<html>Sign in</html>'); } });
   assert.equal((await malformed(request())).status, 502);
-  const failed = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => { throw new Error('network failure with private details'); } });
+  assert.equal(malformedCalls, 1);
+  let rejectedCalls = 0;
+  const rejected = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => { rejectedCalls++; return json({ ok: false }, 503); } });
+  assert.equal((await rejected(request())).status, 502);
+  assert.equal(rejectedCalls, 1);
+  let transportCalls = 0;
+  const failed = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => { transportCalls++; throw new Error('network failure with private details'); } });
   const response = await failed(request());
   assert.equal(response.status, 502);
   assert.equal((await response.text()).includes('private details'), false);
+  assert.equal(transportCalls, 2);
 });
 
 test('function preserves duplicate success and rejects changed idempotency payloads', async () => {
   const duplicate = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => json({ ...receipt, duplicate: true }) });
   assert.equal((await (await duplicate(request())).json()).duplicate, true);
-  const conflict = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => json({ ok: false, code: 'id_conflict' }) });
+  let calls = 0;
+  const conflict = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => { calls++; return json({ ok: false, code: 'id_conflict' }); } });
   assert.equal((await conflict(request())).status, 409);
+  assert.equal(calls, 1);
 });
 
 test('function fails safely before forwarding invalid origin, body, config and honeypot', async () => {
@@ -301,44 +313,68 @@ test('Apps Script diagnostic logs locate live write failures and redact all subm
   }
 });
 
-test('upstream timeout remains bounded at 30 seconds without automatic retries', async () => {
-  const originalSetTimeout = globalThis.setTimeout;
-  const originalClearTimeout = globalThis.clearTimeout;
-  const originalWarn = console.warn;
-  let scheduled;
-  let cleared = false;
-  let calls = 0;
-  let forwardedId;
-  const timerHandle = {};
-  const logs = [];
-  globalThis.setTimeout = (callback, delay) => { scheduled = { callback, delay }; return timerHandle; };
-  globalThis.clearTimeout = handle => { if (handle === timerHandle) cleared = true; else originalClearTimeout(handle); };
-  console.warn = text => logs.push(JSON.parse(text));
-  let pending;
-  try {
-    const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async (_url, options) => {
-      calls++;
-      forwardedId = JSON.parse(options.body).registration.registrationId;
-      return new Promise((_resolve, reject) => options.signal.addEventListener('abort', () => reject(new DOMException('Test request aborted', 'AbortError')), { once: true }));
-    } });
-    pending = handler(request());
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(scheduled.delay, 30000);
-    assert.equal(calls, 1);
-    scheduled.callback();
-    const response = await pending;
-    assert.equal(response.status, 502);
-    assert.equal((await response.json()).ok, false);
-    assert.equal(calls, 1);
-    assert.equal(forwardedId, ID);
-    assert.equal(cleared, true);
-    assert.equal(logs[0].timedOut, true);
-    assert.equal(logs[0].stage, 'upstream_fetch');
-  } finally {
-    if (scheduled) scheduled.callback();
-    if (pending) await pending;
-    globalThis.setTimeout = originalSetTimeout;
-    globalThis.clearTimeout = originalClearTimeout;
-    console.warn = originalWarn;
-  }
-});
+for (const succeedsOnRetry of [true, false]) {
+  test(succeedsOnRetry ? 'first transport abort retries the identical body and UUID and accepts persisted duplicate acknowledgement' : 'two stalled transport attempts stop within 26 seconds even if fetch ignores abort', async () => {
+    const originalSetTimeout = globalThis.setTimeout;
+    const originalClearTimeout = globalThis.clearTimeout;
+    const originalDateNow = Date.now;
+    const originalWarn = console.warn;
+    const scheduled = [];
+    const forwarded = [];
+    const logs = [];
+    let clock = NOW;
+    Date.now = () => clock;
+    globalThis.setTimeout = (callback, delay) => {
+      const timer = { callback, delay, cleared: false };
+      scheduled.push(timer);
+      return timer;
+    };
+    globalThis.clearTimeout = handle => { if (scheduled.includes(handle)) handle.cleared = true; else originalClearTimeout(handle); };
+    console.warn = text => logs.push(JSON.parse(text));
+    try {
+      const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async (_url, options) => {
+        forwarded.push(options);
+        if (succeedsOnRetry && forwarded.length === 2) return json({ ...receipt, duplicate: true });
+        // A stalled transport can ignore abort; the explicit deadline must still settle.
+        return new Promise(() => {});
+      } });
+      const pending = handler(request());
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(scheduled[0].delay, 8000);
+      clock += scheduled[0].delay;
+      scheduled[0].callback();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(forwarded[0].signal.aborted, true);
+      assert.equal(scheduled[1].delay, 18000);
+      assert.equal(forwarded.length, 2);
+      assert.equal(forwarded[0].body, forwarded[1].body);
+      assert.equal(JSON.parse(forwarded[1].body).registration.registrationId, ID);
+      if (!succeedsOnRetry) {
+        clock += scheduled[1].delay;
+        scheduled[1].callback();
+      }
+      const response = await pending;
+      assert.equal(response.status, succeedsOnRetry ? 200 : 502);
+      const body = await response.json();
+      assert.equal(body.ok, succeedsOnRetry);
+      if (succeedsOnRetry) assert.deepEqual(body, { ok: true, registrationId: ID, duplicate: true });
+      assert.equal(forwarded.length, 2);
+      assert.equal(scheduled.length, 2);
+      assert.equal(scheduled.reduce((sum, timer) => sum + timer.delay, 0), 26000);
+      assert.ok(scheduled.every(timer => timer.cleared));
+      assert.equal(logs[0].timedOut, true);
+      assert.equal(logs[0].retrying, true);
+      assert.equal(logs[0].attempt, 1);
+      if (!succeedsOnRetry) {
+        assert.equal(logs[1].retrying, false);
+        assert.equal(logs[1].attempt, 2);
+        assert.equal(logs[1].elapsedMs, 26000);
+      }
+    } finally {
+      globalThis.setTimeout = originalSetTimeout;
+      globalThis.clearTimeout = originalClearTimeout;
+      Date.now = originalDateNow;
+      console.warn = originalWarn;
+    }
+  });
+}
