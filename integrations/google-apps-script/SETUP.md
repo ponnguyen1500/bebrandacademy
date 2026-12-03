@@ -49,9 +49,9 @@ Deploy lại website sau khi cài runtime variables. Biến khai báo trong `net
 
 ## Thời gian chờ và thử lại
 
-Netlify Function chờ phản hồi Apps Script tối đa **30 giây**; trình duyệt chờ tối đa **40 giây** để có khoảng đệm nhận phản hồi server. Mức này nằm dưới [giới hạn synchronous execution 60 giây của Netlify](https://docs.netlify.com/build/functions/configuration/). Thời gian chờ tăng từ 18/25 giây sau khi quan sát receiver đã ghi Sheet nhưng phản hồi redirect chưa tới Netlify trước hạn 18 giây.
+Netlify Function gọi Apps Script tối đa **2 lần** với cùng nội dung JSON và mã đăng ký: lần đầu tối đa **8 giây**, lần tiếp theo tối đa **18 giây**; tổng thời gian gọi upstream không quá **26 giây**. Hạn này chừa khoảng đệm trước ngưỡng 30 giây đã quan sát trên production. Backend chỉ thử lại một lần khi lỗi kết nối hoặc bị ngắt do hết thời gian; không thử lại khi đã nhận HTTP lỗi, JSON không hợp lệ, lỗi xác thực/dữ liệu/schema, xung đột mã đăng ký hoặc receipt không khớp.
 
-Không tự động gửi lại khi timeout. Form giữ thông tin và mã đăng ký cho lần người dùng chủ động thử lại với dữ liệu không đổi; backend tìm mã đã có để xác nhận thay vì ghi thêm dòng. Timeout không đồng nghĩa chắc chắn chưa ghi Sheet, nên thông báo vẫn là chưa nhận được xác nhận lưu. Chỉ hiển thị thành công sau receipt hợp lệ.
+Trình duyệt chờ tối đa **40 giây** và không tự động gửi lại. Form giữ thông tin và mã đăng ký cho lần người dùng chủ động thử lại với dữ liệu không đổi; backend tìm mã đã có để xác nhận thay vì ghi thêm dòng. Cùng cơ chế chống trùng bảo vệ lần thử lại bên server nếu lần đầu đã ghi Sheet nhưng phản hồi bị chậm hoặc mất. Timeout không đồng nghĩa chắc chắn chưa ghi Sheet, nên thông báo vẫn là chưa nhận được xác nhận lưu. Chỉ hiển thị thành công sau receipt hợp lệ xác nhận đã lưu đúng mã đăng ký.
 
 ## Kiểm tra trước khi nhận đăng ký thật
 
