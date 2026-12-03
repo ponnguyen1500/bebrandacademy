@@ -44,7 +44,7 @@ QR chuyển khoản ACB được tạo ngay trong trình duyệt, gồm số tà
 
 Trạng thái nhận đăng ký không đồng nghĩa đã nhận tiền: BTC đối soát và gửi email sau 24h theo quy trình thủ công. Không có chức năng tự động chuyển tiền hay gửi email.
 
-**Kích hoạt trước khi đưa lên public:** triển khai Apps Script, đặt hai runtime variables trên Netlify và kiểm tra một đăng ký thử thực sự xuất hiện trong Sheet. Xem [hướng dẫn kết nối](integrations/google-apps-script/SETUP.md). Thiếu kết nối thì backend trả lỗi, không hiển thị thành công giả. Secret không nằm trong GitHub hoặc mã frontend.
+**Kết nối đã cấu hình:** Apps Script và các runtime variables trên Netlify đã được thiết lập. Đã xác minh đăng ký từ Deploy Preview thực sự vào Sheet và gửi lại cùng mã không tạo dòng trùng; dữ liệu thử đã được dọn. Xem [hướng dẫn kết nối và kiểm tra sau triển khai](integrations/google-apps-script/SETUP.md). Thiếu kết nối hoặc chưa nhận xác nhận lưu thì backend trả lỗi. Secret không nằm trong GitHub hoặc mã frontend.
 
 Các phần chưa có dữ liệu được giữ đúng mức thông tin đã cung cấp:
 

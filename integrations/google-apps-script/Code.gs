@@ -99,7 +99,7 @@ function jsonOutput_(body) {
 function diagnosticExceptionKind_(error) {
   // Inspect messages only for classification. Never return/log the raw message.
   var message = error && typeof error.message === 'string' ? error.message : '';
-  if (/(?:number\s*format|định dạng số).*(?:column|cột)|typed\s+column|cột\s+có\s+kiểu/i.test(message)) return 'typed_column_format';
+  if (/(?:number\s*format|định dạng số).*(?:column|cột)|typed\s+column|cột\s+có\s+kiểu|select.*(?:single|one)\s+column|chỉ chọn.*một\s+cột\s+duy\s+nhất/i.test(message)) return 'typed_column_format';
   if (/permission|access denied|not have access|authorization|quyền/i.test(message)) return 'permission_denied';
   if (/not found|does not exist|unable to open|cannot find|không tìm thấy/i.test(message)) return 'sheet_not_found';
   if (/invalid.*value|data validation|does not match.*column/i.test(message)) return 'invalid_cell_value';
@@ -211,9 +211,10 @@ function persistRegistration_(data, sheet, lock, timestamp, diagnostic) {
     // Respect the native Table's DATE_TIME and NUMBER columns. Phone, UUID and
     // prose explicitly remain text, preserving leading zeroes in telephone data.
     diagnostic.stage = 'format_text';
-    sheet.getRange(lastRow + 1, 1, 1, 1).setNumberFormat('@');
-    sheet.getRange(lastRow + 1, 3, 1, 2).setNumberFormat('@');
-    sheet.getRange(lastRow + 1, 6, 1, 10).setNumberFormat('@');
+    // Native Tables require column-format operations to target one column.
+    [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].forEach(function (column) {
+      sheet.getRange(lastRow + 1, column, 1, 1).setNumberFormat('@');
+    });
     var storedValues = expected.map(function (value) {
       return typeof value === 'number' || Object.prototype.toString.call(value) === '[object Date]' ? value : safeSheetText_(value);
     });

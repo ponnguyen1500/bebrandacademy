@@ -131,7 +131,10 @@ function sheetFixture(rows = []) {
       return {
         getValues: () => Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => data[row - 1 + y]?.[col - 1 + x] ?? '')),
         setValues(values) { values.forEach((valuesRow, y) => { data[row - 1 + y] ||= []; valuesRow.forEach((value, x) => { data[row - 1 + y][col - 1 + x] = value; }); }); return this; },
-        setNumberFormat(format) { formats.push({ row, col, height, width, format }); return this; },
+        setNumberFormat(format) {
+          if (width !== 1) throw new Error('Vui lòng chỉ chọn trong một cột duy nhất để thực hiện các thao tác áp dụng cho cột.');
+          formats.push({ row, col, height, width, format }); return this;
+        },
       };
     },
   };
@@ -156,7 +159,7 @@ test('Apps Script lock plus full-column UUID search prevents non-adjacent duplic
   assert.equal(sheet.data.length, 3);
   assert.equal(lock.released, 2);
   assert.equal(sheet.data[1][6], '0901234567');
-  assert.ok(sheet.formats.some(format => format.col === 6 && format.width === 10 && format.format === '@'));
+  assert.ok(sheet.formats.some(format => format.col === 7 && format.width === 1 && format.format === '@'));
   assert.equal(sheet.data[1][15], 'Chờ đối soát');
   assert.equal(sheet.data[1][17], 'Chưa gửi');
 });
@@ -197,6 +200,20 @@ test('Apps Script writes native Date values and leaves payment blank for consult
   assert.equal(sheet.data.length, 2);
 });
 
+test('Apps Script native Table formatting targets individual columns and classifies the live error', () => {
+  const sheet = sheetFixture();
+  assert.throws(() => sheet.getRange(2, 3, 1, 2).setNumberFormat('@'), /một cột duy nhất/);
+  const value = validateRegistration(VALID, NOW).value;
+  const saved = scriptContext.persistRegistration_(value, sheet, lockFixture(), new Date(NOW));
+  assert.equal(saved.persisted, true);
+  assert.ok(sheet.formats.every(format => format.width === 1));
+  assert.deepEqual(sheet.formats.filter(format => format.format === '@').map(format => format.col), [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  assert.equal(sheet.data[1][6], '0901234567');
+  for (const message of ['Vui lòng chỉ chọn trong một cột duy nhất để thực hiện các thao tác áp dụng cho cột.', 'Please select a single column to perform column operations.']) {
+    assert.equal(scriptContext.diagnosticExceptionKind_({ message }), 'typed_column_format');
+  }
+});
+
 test('Netlify diagnostic logs identify response stages without secrets, PII or raw errors', async () => {
   const logs = [];
   const originalWarn = console.warn;
@@ -229,7 +246,7 @@ test('Netlify diagnostic logs identify response stages without secrets, PII or r
       assert.equal(last.receiverStage, entry.receiverStage || null);
       assert.equal(last.receiverErrorKind, entry.receiverErrorKind || null);
       assert.equal(typeof last.timedOut, 'boolean');
-      assert.ok(last.elapsedMs >= 0 && last.elapsedMs < 18000);
+      assert.ok(last.elapsedMs >= 0 && last.elapsedMs < 30000);
     }
     assert.equal(logs.at(-1).responseHost, 'script.googleusercontent.com');
     const serialized = JSON.stringify(logs);
@@ -281,5 +298,47 @@ test('Apps Script diagnostic logs locate live write failures and redact all subm
     assert.equal(logs.at(-1).code, 'unauthorized');
     const malformed = JSON.parse(context.doPost({ postData: { contents: '{' } }).text);
     assert.deepEqual(malformed, { ok: false, code: 'write_failed' });
+  }
+});
+
+test('upstream timeout remains bounded at 30 seconds without automatic retries', async () => {
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  const originalWarn = console.warn;
+  let scheduled;
+  let cleared = false;
+  let calls = 0;
+  let forwardedId;
+  const timerHandle = {};
+  const logs = [];
+  globalThis.setTimeout = (callback, delay) => { scheduled = { callback, delay }; return timerHandle; };
+  globalThis.clearTimeout = handle => { if (handle === timerHandle) cleared = true; else originalClearTimeout(handle); };
+  console.warn = text => logs.push(JSON.parse(text));
+  let pending;
+  try {
+    const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async (_url, options) => {
+      calls++;
+      forwardedId = JSON.parse(options.body).registration.registrationId;
+      return new Promise((_resolve, reject) => options.signal.addEventListener('abort', () => reject(new DOMException('Test request aborted', 'AbortError')), { once: true }));
+    } });
+    pending = handler(request());
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(scheduled.delay, 30000);
+    assert.equal(calls, 1);
+    scheduled.callback();
+    const response = await pending;
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).ok, false);
+    assert.equal(calls, 1);
+    assert.equal(forwardedId, ID);
+    assert.equal(cleared, true);
+    assert.equal(logs[0].timedOut, true);
+    assert.equal(logs[0].stage, 'upstream_fetch');
+  } finally {
+    if (scheduled) scheduled.callback();
+    if (pending) await pending;
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+    console.warn = originalWarn;
   }
 });

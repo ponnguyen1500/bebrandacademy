@@ -142,7 +142,7 @@ export default function TalkshowRegistration({ selection, onSelectionChange, upc
     const submittedOffer = offer;
     const submittedFields = { ...fields };
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 25000);
+    const timeout = window.setTimeout(() => controller.abort(), 40000);
     try {
       const response = await fetch(API_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: controller.signal });
       const result = await response.json().catch(() => null);

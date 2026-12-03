@@ -12,9 +12,10 @@ Website chỉ hiển thị gửi thành công khi nhận xác nhận `persisted:
 - [Apps Script gắn với Sheet](https://script.google.com/u/0/home/projects/1iuzrA2FxT5ZP-O4oeaFlp7pmxSRotteIMOWcNCH7xq1WU0IewshwMedU/edit) đã lưu toàn bộ `Code.gs`, đối chiếu bản sao trong editor với source và lưu ba Script properties bên dưới. Secret chỉ nằm trong cấu hình, không có trong repository.
 - Project Netlify `tiny-ganache-47e6c0` đã có `TALKSHOW_REGISTRATION_SECRET`, đánh dấu secret cho **Production** và **Deploy Previews**. `TALKSHOW_APPS_SCRIPT_URL` đã được cài cho tất cả deploy contexts bằng URL receiver chính thức bên dưới.
 - **Pon đã chấp thuận rõ ràng bộ nhận Apps Script public anonymous có shared secret, trong khi Google Sheet vẫn riêng tư.** Code, ba Script properties và manifest live đã được lưu. Manifest có `webapp: { executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' }` cùng timezone, V8 và scope Sheets đã quy định.
-- **Pon đã hoàn tất Google OAuth; Apps Script deployment v1 đã thành công.** [Receiver chính thức](https://script.google.com/macros/s/AKfycbyrDWOE_p1ZB75DGKf8XYswFoBPFWjGaP-WzzSG-5AaW0pH12jihmA1TPDsP2llnb-t2Q/exec) trả health metadata `{ "ok": true, "service": "be-brand-talkshow-registration", "version": 1 }` khi mở bằng GET.
-- **Chưa hoàn tất kiểm tra website → Sheet.** Health check xác nhận receiver phản hồi, chưa chứng minh một đăng ký đã được lưu. Cần rebuild deploy nhận cấu hình mới rồi kiểm tra POST và dòng thực tế trong Sheet.
-- Preview đã xác định: `https://deploy-preview-2--tiny-ganache-47e6c0.netlify.app`. Origin này đã được lưu vào `TALKSHOW_ALLOWED_ORIGINS` cho riêng **Deploy Previews**; cần rebuild preview để kiểm tra luồng đăng ký thực tế.
+- **Google OAuth và deployment v4 đã hoàn tất.** [Receiver chính thức](https://script.google.com/macros/s/AKfycbyrDWOE_p1ZB75DGKf8XYswFoBPFWjGaP-WzzSG-5AaW0pH12jihmA1TPDsP2llnb-t2Q/exec) đang dùng source `Code.gs` đã được đối chiếu SHA-256. Giá trị `version: 1` trong GET health là phiên bản schema health, không phải số deployment.
+- **Đã kiểm tra toàn luồng trên Deploy Preview #2 ngày 04/12/2026:** form báo đã lưu, dòng thực tế trong `DangKy` có đủ 19 cột, đúng combo 02–03–04, số tiền 849.000 và điện thoại giữ các số 0 đầu. Gửi lại cùng UUID không tạo thêm dòng. Hai dòng QA của lượt kiểm tra này đã được dọn sau khi đối chiếu chính xác mã và thông tin giả.
+- Origin `https://deploy-preview-2--tiny-ganache-47e6c0.netlify.app` được phép riêng cho **Deploy Previews**. Production dùng domain chính; phải kiểm tra lại trên domain thật sau lần triển khai website.
+- Receiver định dạng riêng từng cột vì Google Sheets Table từ chối thao tác định dạng vùng nhiều cột. Cột E dùng quy tắc số **lớn hơn hoặc bằng 0**, từ chối dữ liệu sai; dropdown trạng thái P/Q/R được giữ nguyên. Helper chẩn đoán tạm thời đã được xóa trước khi triển khai v4.
 
 ## Cấu hình Apps Script
 
@@ -29,7 +30,7 @@ Website chỉ hiển thị gửi thành công khi nhận xác nhận `persisted:
 | `TALKSHOW_SHEET_NAME` | `DangKy` |
 | `TALKSHOW_REGISTRATION_SECRET` | Đã lưu; nếu cần thay mới phải dùng chuỗi ngẫu nhiên 32–200 ký tự chữ/số, `_`, `-`, đồng bộ với Netlify |
 
-5. Cấu hình public đã được Pon chấp thuận: **Deploy → New deployment → Web app**, **Execute as: Me**, **Who has access: Anyone** (không yêu cầu đăng nhập). Chủ tài khoản trực tiếp cấp quyền truy cập Sheets cho mã đã kiểm tra khi Google yêu cầu. Quyền gọi bộ nhận này cho phép Netlify gửi đăng ký bằng shared secret; Google Sheet vẫn giữ truy cập hạn chế. Google OAuth và deployment v1 hiện đã hoàn tất; URL `/exec` chính thức được ghi ở phần trạng thái phía trên.
+5. Cấu hình public đã được Pon chấp thuận: **Deploy → New deployment → Web app**, **Execute as: Me**, **Who has access: Anyone** (không yêu cầu đăng nhập). Chủ tài khoản trực tiếp cấp quyền truy cập Sheets cho mã đã kiểm tra khi Google yêu cầu. Quyền gọi bộ nhận này cho phép Netlify gửi đăng ký bằng shared secret; Google Sheet vẫn giữ truy cập hạn chế. Google OAuth và deployment v4 hiện đã hoàn tất; URL `/exec` chính thức được ghi ở phần trạng thái phía trên.
 6. Lưu URL chính thức dạng `https://script.google.com/macros/s/<deployment-id>/exec`, không dùng URL `/dev` hay URL chứa `/u/0/`. Mỗi lần sửa Apps Script cần cập nhật deployment lên phiên bản mới. Không chạy `doPost` trực tiếp bằng nút Run: hàm cần dữ liệu HTTP POST. Mở `/exec` bằng GET chỉ trả health metadata, chưa chứng minh đã ghi được vào Sheet.
 
 ## Cấu hình Netlify
@@ -46,12 +47,19 @@ Website chính `https://bebrandacademy.com`, `https://www.bebrandacademy.com` v�
 
 Deploy lại website sau khi cài runtime variables. Biến khai báo trong `netlify.toml` không được cấp cho Functions runtime. Function có giới hạn 10 yêu cầu/phút theo IP và domain bằng cấu hình Netlify; giới hạn này không thay thế xác thực server-to-server.
 
+## Thời gian chờ và thử lại
+
+Netlify Function chờ phản hồi Apps Script tối đa **30 giây**; trình duyệt chờ tối đa **40 giây** để có khoảng đệm nhận phản hồi server. Mức này nằm dưới [giới hạn synchronous execution 60 giây của Netlify](https://docs.netlify.com/build/functions/configuration/). Thời gian chờ tăng từ 18/25 giây sau khi quan sát receiver đã ghi Sheet nhưng phản hồi redirect chưa tới Netlify trước hạn 18 giây.
+
+Không tự động gửi lại khi timeout. Form giữ thông tin và mã đăng ký cho lần người dùng chủ động thử lại với dữ liệu không đổi; backend tìm mã đã có để xác nhận thay vì ghi thêm dòng. Timeout không đồng nghĩa chắc chắn chưa ghi Sheet, nên thông báo vẫn là chưa nhận được xác nhận lưu. Chỉ hiển thị thành công sau receipt hợp lệ.
+
 ## Kiểm tra trước khi nhận đăng ký thật
 
 1. `node --test tests/registration.test.mjs` kiểm tra dữ liệu, giá, đồng bộ validator, phản hồi backend và cơ chế chống trùng.
 2. Gửi một đăng ký thử được đánh dấu rõ qua website, dùng thông tin thử và email `example.com`, không chuyển khoản.
 3. Kiểm tra đúng một dòng trong tab `DangKy`, số điện thoại còn số 0 đầu; gói, số tiền và nội dung chuyển khoản đúng. Kiểm tra lại với cùng UUID không tạo dòng mới.
 4. Website phải báo lỗi nếu endpoint thiếu cấu hình hoặc không xác nhận lưu; không dùng `no-cors` rồi thông báo thành công.
+5. Regression cho native Table phải từ chối `setNumberFormat` trên vùng nhiều cột; source hiện định dạng từng cột riêng. Sau kiểm tra, xóa helper chẩn đoán khỏi editor và chỉ dọn đúng các dòng QA đã được cho phép, đối chiếu mã đăng ký trước khi xóa. Không xóa đăng ký thật hay chỉ dựa vào số thứ tự dòng.
 
 Các cột trạng thái do BTC quản lý: **Trạng thái thanh toán**, **Trạng thái xử lý**, **Email xác nhận**, **Ghi chú BTC**. Hệ thống không tự xác nhận đã nhận tiền và không gửi email. Giá nhóm và buổi 05 chưa xác định nên không tạo QR thanh toán. Nội dung chuyển khoản dài hơn 50 ký tự không được tự cắt; UI ẩn QR và hướng dẫn khách để BTC hỗ trợ.
 

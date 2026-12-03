@@ -2,7 +2,9 @@ import { REGISTRATION_FIELDS, validateRegistration } from '../../shared/registra
 
 const ENDPOINT_PATH = '/api/talkshow-registration';
 const MAX_BODY_BYTES = 32768;
-const UPSTREAM_TIMEOUT_MS = 18000;
+// Apps Script can persist before its redirected response reaches the caller.
+// Keep the request bounded while leaving headroom under Netlify's 60s limit.
+const UPSTREAM_TIMEOUT_MS = 30000;
 
 function reply(status, body) {
   return new Response(JSON.stringify(body), { status, headers: {
