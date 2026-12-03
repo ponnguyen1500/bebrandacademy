@@ -38,13 +38,19 @@ Quyền lợi buổi 05 dùng E6: **tặng khi mua đủ ba buổi hoặc mua th
 
 ## Đăng ký và dữ liệu còn thiếu
 
-Phần đăng ký giữ lựa chọn buổi/gói trong giao diện, sau đó mở [Facebook chính thức của Bê Brand](https://www.facebook.com/BEBrand.branding). Lựa chọn không tự gửi sang Facebook. Hiện chưa có backend nhận đăng ký, thanh toán hoặc xác nhận đã đăng ký thành công.
+Phần đăng ký trên website giữ lựa chọn buổi/gói, thu thập các thông tin do BTC cung cấp và gửi đến `POST /api/talkshow-registration`. Netlify Function chuyển dữ liệu đã kiểm tra đến Apps Script; chỉ báo thành công sau khi nhận xác nhận dòng đã được ghi vào Google Sheets. Facebook vẫn là liên kết social ở footer.
+
+QR chuyển khoản ACB được tạo ngay trong trình duyệt, gồm số tài khoản **90619958**, số tiền của buổi/combo và nội dung `TEN_SDT_combo234` hoặc `TEN_SDT_buoi02`. Tên tài khoản do BTC cung cấp: **Nguyen Thi Kim Oanh**. Không gửi tên/số điện thoại sang dịch vụ tạo ảnh QR. Có tải PNG và sao chép thông tin. Gói nhóm/tư vấn không tự tính giá.
+
+Trạng thái nhận đăng ký không đồng nghĩa đã nhận tiền: BTC đối soát và gửi email sau 24h theo quy trình thủ công. Không có chức năng tự động chuyển tiền hay gửi email.
+
+**Kích hoạt trước khi đưa lên public:** triển khai Apps Script, đặt hai runtime variables trên Netlify và kiểm tra một đăng ký thử thực sự xuất hiện trong Sheet. Xem [hướng dẫn kết nối](integrations/google-apps-script/SETUP.md). Thiếu kết nối thì backend trả lỗi, không hiển thị thành công giả. Secret không nằm trong GitHub hoặc mã frontend.
 
 Các phần chưa có dữ liệu được giữ đúng mức thông tin đã cung cấp:
 
 - Key visual chuỗi Talkshow tỷ lệ **4:3** và ảnh recap buổi 01 tỷ lệ **16:9**: dùng khung ảnh nét đứt với mô tả ngắn, chờ file chính thức.
 - Chủ đề, ngày, giờ, địa điểm offline và tên hai khách mời của buổi 05: chưa công bố.
-- Nội dung giới thiệu Bê Brand/BrandBAE, quan hệ giữa hai bên và URL đăng ký chính thức: chưa được cung cấp; không tự viết thêm thông tin thương hiệu hay tạo đích đăng ký.
+- Nội dung giới thiệu Bê Brand/BrandBAE và quan hệ giữa hai bên: chưa được cung cấp; không tự viết thêm thông tin thương hiệu.
 
 ## Nhận diện và kiểm tra
 
@@ -57,8 +63,12 @@ node --test tests/talkshowRouting.test.mjs
 npm run build
 ```
 
-Netlify build bằng `npm run build` và xuất thư mục `dist`. Kiểm tra liên kết cũ, liên kết section, giao diện desktop/mobile và nút Facebook bằng bản build hiện tại; các file preview lưu từ trước không đại diện cho phiên bản này.
+Netlify build bằng `npm run build` và xuất thư mục `dist`. Kiểm tra liên kết cũ, liên kết section, giao diện desktop/mobile, form đăng ký, QR và dữ liệu ghi vào Sheets bằng bản build hiện tại; các file preview lưu từ trước không đại diện cho phiên bản này.
 
 ## Khôi phục toàn website
 
 Khi nội dung các trang đã được duyệt, nối lại ứng dụng nhiều trang từ `src/archive/MultipageApp.jsx` cùng các import liên quan, khôi phục điều hướng và bỏ các chuyển hướng tạm trong `netlify.toml`. Sau đó kiểm tra lại tất cả route và build trước khi triển khai. Không chỉ mở menu khi nội dung trang vẫn chưa sẵn sàng.
+
+### Kiểm tra form
+
+Chạy `node --test tests/*.test.mjs` rồi `npm run build`. Bộ kiểm tra bao gồm xác thực dữ liệu, giá và nội dung chuyển khoản, payload QR chuẩn, phản hồi lưu dữ liệu, chống ghi trùng, cấu trúc Sheet và các route Talkshow. Các kiểm tra mô phỏng không thay thế lần thử website → Google Sheets thật trước khi kích hoạt.

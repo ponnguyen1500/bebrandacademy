@@ -3,6 +3,8 @@ import { Menu, X, Moon, Sun, ChevronDown, CalendarDays, Clock3, Video, MapPin } 
 import { talkshowContent as content } from './talkshowContent.js';
 import { sectionHref } from './talkshowRouting.js';
 import './talkshow.css';
+import TalkshowRegistration from './TalkshowRegistration.jsx';
+import PaymentQr from './PaymentQr.jsx';
 
 const FACEBOOK = 'https://www.facebook.com/BEBrand.branding?locale=vi_VN';
 const navigation = [['doi-tuong', 'Dành cho ai'], ['lo-trinh', 'Lịch Talkshow'], ['quyen-loi', 'Quyền lợi'], ['bang-gia', 'Bảng giá']];
@@ -43,13 +45,6 @@ function SessionMeta({ session }) {
   </div>;
 }
 
-function SelectField({ id, label, children, ...props }) {
-  return <label className="bb-field" htmlFor={id}>
-    <span>{label}</span>
-    <span className="bb-select-wrap"><select id={id} {...props}>{children}</select><ChevronDown size={18} aria-hidden="true" /></span>
-  </label>;
-}
-
 export default function TalkshowPage({ activeSection, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(false);
@@ -57,8 +52,6 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
   const upcoming = content.sessions.filter(session => ['upcoming', 'tba'].includes(scheduleState(session)));
   const elapsed = content.sessions.filter(session => scheduleState(session) === 'elapsed');
   const firstSession = content.sessions.find(session => session.id === content.recap.sessionId);
-  const selectedPlan = content.pricing.options.find(plan => plan.id === selection.plan);
-  const selectedSession = upcoming.find(session => session.id === selection.session);
 
   useEffect(() => setMenuOpen(false), [activeSection]);
   useEffect(() => {
@@ -69,7 +62,7 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
   }, [menuOpen]);
 
   const go = section => { setMenuOpen(false); onNavigate(section); };
-  const selectPlan = plan => setSelection(current => ({ plan, session: plan === 'series' ? '' : current.session }));
+  const selectPlan = plan => setSelection(current => ({ plan, session: plan === 'series' || (plan === 'single' && !upcoming.some(session => session.id === current.session && session.sourceStatus !== 'tba')) ? '' : current.session }));
   const registerFor = session => setSelection({ plan: session.sourceStatus === 'tba' ? '' : 'single', session: session.id });
 
   return <div className={`talkshow-site${dark ? ' bb-theme-dark' : ''}`}>
@@ -200,24 +193,7 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
         </div>
       </section>
 
-      <section id="dang-ky" className="bb-section bb-registration bb-anchor" aria-labelledby="registration-title">
-        <div className="bb-wrap bb-registration-grid">
-          <div className="bb-section-heading"><p className="bb-eyebrow">Đăng ký tham gia</p><h2 id="registration-title">Hẹn gặp bạn<br />tại Talkshow.</h2><p>Trao đổi với Bê Brand qua fanpage chính thức để đăng ký và nhận thông tin chương trình.</p></div>
-          <div className="bb-registration-panel">
-            <SelectField id="registration-plan" label="Hình thức bạn quan tâm" value={selection.plan} onChange={event => selectPlan(event.target.value)}>
-              <option value="">Mình cần tư vấn thêm</option>
-              {content.pricing.options.map(plan => <option key={plan.id} value={plan.id}>{plan.title}{plan.amount && plan.id !== 'series' ? ` · ${plan.amount.toLocaleString('vi-VN')}đ` : ''}</option>)}
-            </SelectField>
-            {selection.plan !== 'series' && <SelectField id="registration-session" label="Buổi bạn quan tâm" value={selection.session} onChange={event => setSelection(current => ({ ...current, session: event.target.value }))}>
-              <option value="">Chưa chọn buổi</option>
-              {upcoming.map(session => <option key={session.id} value={session.id}>Buổi {session.id} — {session.dateISO ? formatDate(session.dateISO) : 'Nhận thông tin khi công bố'}</option>)}
-            </SelectField>}
-            {(selectedPlan || selectedSession) && <p className="bb-selection" aria-live="polite"><strong>Bạn đang quan tâm</strong>{selectedPlan && <span>{selectedPlan.title}{selectedPlan.amount ? ` · ${selectedPlan.priceLabel}` : ''}</span>}{selectedSession && <span>Buổi {selectedSession.id} · {selectedSession.title}</span>}</p>}
-            <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="bb-button bb-facebook-cta">Liên hệ đăng ký qua Facebook</a>
-            <p className="bb-handoff-note">Bạn sẽ được chuyển đến fanpage Bê Brand. Hãy nhắn gói hoặc buổi bạn quan tâm để được hỗ trợ đăng ký.</p>
-          </div>
-        </div>
-      </section>
+      <TalkshowRegistration selection={selection} onSelectionChange={setSelection} upcoming={upcoming} PaymentQr={PaymentQr} />
     </main>
 
     <footer id="ve-be-brand" className="bb-footer bb-anchor">

@@ -1,0 +1,198 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { buildTransferContent, getRegistrationOffer, validateRegistration, MAX_TRANSFER_CONTENT_LENGTH } from '../shared/registration.mjs';
+import { createRegistrationHandler } from '../netlify/functions/talkshow-registration.mjs';
+
+const NOW = Date.parse('2026-12-04T10:00:00+07:00');
+const ID = '12345678-1234-4234-9234-123456789abc';
+const VALID = {
+  registrationId: ID, fullName: 'Nguyễn Văn A', phone: '0901234567',
+  email: 'registration-test@example.com', position: 'Marketer', industry: 'Giáo dục',
+  purpose: 'Hệ thống hóa kiến thức', speakerQuestion: '', source: 'ads', sourceOther: '',
+  plan: 'series', session: '', website: '',
+};
+const ENV = { TALKSHOW_APPS_SCRIPT_URL: 'https://script.google.com/macros/s/test-deployment/exec', TALKSHOW_REGISTRATION_SECRET: 'testing-only-token-0123456789-ABCDEF' };
+const request = (data = VALID, options = {}) => new Request('https://bebrandacademy.com/api/talkshow-registration', {
+  method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://bebrandacademy.com', ...options.headers }, body: JSON.stringify(data),
+});
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const receipt = { ok: true, persisted: true, registrationId: ID, duplicate: false };
+
+test('server-derived offers charge only the selected payable sessions', () => {
+  const combo = getRegistrationOffer({ plan: 'series' }, NOW);
+  assert.equal(combo.amount, 849000);
+  assert.deepEqual(combo.sessionIds, ['02', '03', '04']);
+  const single = getRegistrationOffer({ plan: 'single', session: '03' }, NOW);
+  assert.equal(single.amount, 299000);
+  assert.equal(single.transferSuffix, 'buoi03');
+  assert.equal(getRegistrationOffer({ plan: 'group' }, NOW).canPay, false);
+  assert.equal(getRegistrationOffer({ plan: 'consultation', session: '05' }, NOW).amount, null);
+  assert.equal(getRegistrationOffer({ plan: 'single', session: '05' }, NOW).valid, false);
+  assert.equal(getRegistrationOffer({ plan: 'group', session: '05' }, NOW).valid, true);
+  assert.equal(getRegistrationOffer({ plan: 'group', session: '05' }, NOW).amount, null);
+});
+
+test('published offers do not invent an automatic expiry for recorded-session rights', () => {
+  const start = Date.parse('2026-12-12T14:00:00+07:00');
+  assert.equal(getRegistrationOffer({ plan: 'series' }, start - 1).valid, true);
+  assert.equal(getRegistrationOffer({ plan: 'series' }, start).valid, true);
+  assert.equal(getRegistrationOffer({ plan: 'single', session: '02' }, start).valid, true);
+  assert.equal(getRegistrationOffer({ plan: 'single', session: '03' }, start).valid, true);
+});
+
+test('transfer memo handles Vietnamese Đ/accents and retains the entire name', () => {
+  assert.equal(buildTransferContent('Đặng Thị Ánh', '090 123 4567', { plan: 'series' }, NOW), 'DANGTHIANH_0901234567_combo234');
+  assert.equal(buildTransferContent('Nguyễn Văn A', '01234567', { plan: 'single', session: '02' }, NOW), 'NGUYENVANA_01234567_buoi02');
+  const memo = buildTransferContent('Nguyễn '.repeat(12), '0901234567', { plan: 'series' }, NOW);
+  assert.ok(memo.length > MAX_TRANSFER_CONTENT_LENGTH);
+  assert.equal(memo, 'NGUYEN'.repeat(12) + '_0901234567_combo234');
+  assert.equal(buildTransferContent('Nguyễn Văn A', '0901234567', { plan: 'group' }, NOW), '');
+});
+
+test('validation handles other source, telephone bounds, optional speaker question, and tampered fields', () => {
+  const normalized = validateRegistration({ ...VALID, fullName: '  Nguyễn Văn A  ', phone: '+84 (90) 123-4567' }, NOW);
+  assert.equal(normalized.ok, true);
+  assert.equal(normalized.value.phone, '84901234567');
+  assert.equal(normalized.value.transferContent, 'NGUYENVANA_84901234567_combo234');
+  assert.ok(validateRegistration({ ...VALID, source: 'other' }, NOW).errors.sourceOther);
+  assert.ok(validateRegistration({ ...VALID, phone: '1234567' }, NOW).errors.phone);
+  assert.ok(validateRegistration({ ...VALID, phone: '1'.repeat(16) }, NOW).errors.phone);
+  assert.ok(validateRegistration({ ...VALID, amount: 1 }, NOW).errors.form);
+  assert.ok(validateRegistration({ ...VALID, website: 'spam.example' }, NOW).errors.website);
+  assert.ok(validateRegistration({ ...VALID, email: 'wrong@' }, NOW).errors.email);
+  assert.equal(validateRegistration({ ...VALID, plan: '', session: '05' }, NOW).value.offer.canPay, false);
+});
+
+test('function sends normalized allowed fields and waits for persisted acknowledgement', async () => {
+  let captured;
+  const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async (url, options) => {
+    captured = { url, ...options, body: JSON.parse(options.body) };
+    return json(receipt);
+  } });
+  const response = await handler(request({ ...VALID, phone: '090 123 4567' }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, registrationId: ID, duplicate: false });
+  assert.equal(captured.url, ENV.TALKSHOW_APPS_SCRIPT_URL);
+  assert.equal(captured.body.registration.phone, '0901234567');
+  assert.equal(captured.body.registration.offer, undefined);
+  assert.equal(captured.redirect, 'follow');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+});
+
+test('function refuses unconfirmed, malformed, mismatched and failed upstream receipts', async () => {
+  for (const body of [{ ok: true }, { ...receipt, persisted: false }, { ...receipt, registrationId: 'wrong' }, { ...receipt, duplicate: undefined }, { ok: false, code: 'write_failed' }]) {
+    const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => json(body) });
+    const response = await handler(request());
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).ok, false);
+  }
+  const malformed = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => new Response('<html>Sign in</html>') });
+  assert.equal((await malformed(request())).status, 502);
+  const failed = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => { throw new Error('network failure with private details'); } });
+  const response = await failed(request());
+  assert.equal(response.status, 502);
+  assert.equal((await response.text()).includes('private details'), false);
+});
+
+test('function preserves duplicate success and rejects changed idempotency payloads', async () => {
+  const duplicate = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => json({ ...receipt, duplicate: true }) });
+  assert.equal((await (await duplicate(request())).json()).duplicate, true);
+  const conflict = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: async () => json({ ok: false, code: 'id_conflict' }) });
+  assert.equal((await conflict(request())).status, 409);
+});
+
+test('function fails safely before forwarding invalid origin, body, config and honeypot', async () => {
+  let calls = 0;
+  const fetchImpl = async () => { calls++; return json(receipt); };
+  const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl });
+  assert.equal((await handler(request(VALID, { headers: { Origin: 'https://evil.example' } }))).status, 403);
+  assert.equal((await handler(request(VALID, { headers: { 'Content-Type': 'text/plain' } }))).status, 415);
+  assert.equal((await handler(request({ ...VALID, website: 'bot' }))).status, 400);
+  assert.equal((await handler(request({ ...VALID, purpose: 'a'.repeat(40000) }))).status, 413);
+  const unavailable = createRegistrationHandler({ env: {}, now: () => NOW, fetchImpl });
+  assert.equal((await unavailable(request())).status, 503);
+  const direct = new Request('https://bebrandacademy.com/.netlify/functions/talkshow-registration', { method: 'POST', headers: { Origin: 'https://bebrandacademy.com' } });
+  assert.equal((await handler(direct)).status, 404);
+  assert.equal(calls, 0);
+});
+
+const appScriptSource = fs.readFileSync(new URL('../integrations/google-apps-script/Code.gs', import.meta.url), 'utf8');
+const scriptContext = vm.createContext({ SpreadsheetApp: { flush() {} } });
+vm.runInContext(appScriptSource, scriptContext);
+const HEADERS = Array.from(vm.runInContext('REGISTRATION_HEADERS', scriptContext));
+
+function sheetFixture(rows = []) {
+  const data = [HEADERS.slice(), ...rows.map(row => row.slice())];
+  const formats = [];
+  return { data, formats, getLastRow: () => 1000, getMaxRows: () => 1000,
+    getRange(row, col, height, width) {
+      return {
+        getValues: () => Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => data[row - 1 + y]?.[col - 1 + x] ?? '')),
+        setValues(values) { values.forEach((valuesRow, y) => { data[row - 1 + y] ||= []; valuesRow.forEach((value, x) => { data[row - 1 + y][col - 1 + x] = value; }); }); return this; },
+        setNumberFormat(format) { formats.push({ row, col, height, width, format }); return this; },
+      };
+    },
+  };
+}
+function lockFixture(available = true) { return { acquired: 0, released: 0, tryLock() { this.acquired++; return available; }, releaseLock() { this.released++; } }; }
+
+test('Apps Script bundled validation exactly matches browser/server shared source', () => {
+  const shared = fs.readFileSync(new URL('../shared/registration.mjs', import.meta.url), 'utf8').replaceAll('export ', '');
+  assert.ok(appScriptSource.includes(shared));
+});
+
+test('Apps Script lock plus full-column UUID search prevents non-adjacent duplicates', () => {
+  const value = validateRegistration(VALID, NOW).value;
+  const sheet = sheetFixture();
+  const lock = lockFixture();
+  const first = scriptContext.persistRegistration_(value, sheet, lock, '2026-12-04 10:00:00');
+  assert.equal(first.persisted, true);
+  assert.equal(first.duplicate, false);
+  sheet.data.push(['unrelated-later-row']);
+  const second = scriptContext.persistRegistration_(value, sheet, lock, '2026-12-04 10:00:01');
+  assert.equal(second.duplicate, true);
+  assert.equal(sheet.data.length, 3);
+  assert.equal(lock.released, 2);
+  assert.equal(sheet.data[1][6], '0901234567');
+  assert.ok(sheet.formats.some(format => format.col === 6 && format.width === 10 && format.format === '@'));
+  assert.equal(sheet.data[1][15], 'Chờ đối soát');
+  assert.equal(sheet.data[1][17], 'Chưa gửi');
+});
+
+test('Apps Script rejects schema drift, lock contention and conflicting retry without overwriting', () => {
+  const value = validateRegistration(VALID, NOW).value;
+  const sheet = sheetFixture();
+  assert.equal(scriptContext.persistRegistration_(value, sheet, lockFixture(false), 'now').code, 'busy');
+  sheet.data[0][0] = 'Wrong header';
+  assert.equal(scriptContext.persistRegistration_(value, sheet, lockFixture(), 'now').code, 'schema_mismatch');
+  sheet.data[0] = HEADERS.slice();
+  scriptContext.persistRegistration_(value, sheet, lockFixture(), 'now');
+  const conflict = scriptContext.persistRegistration_({ ...value, email: 'different@example.com' }, sheet, lockFixture(), 'later');
+  assert.equal(conflict.code, 'id_conflict');
+  assert.equal(sheet.data.length, 2);
+  assert.equal(sheet.data[1][7], VALID.email);
+});
+
+test('Apps Script neutralizes formula inputs, never treats declared payment as confirmed, and authenticates', () => {
+  const value = validateRegistration({ ...VALID, speakerQuestion: '=IMPORTXML("https://example.com","//x")' }, NOW).value;
+  const sheet = sheetFixture();
+  scriptContext.persistRegistration_(value, sheet, lockFixture(), 'now');
+  assert.equal(sheet.data[1][11].startsWith("'="), true);
+  assert.equal(scriptContext.persistRegistration_(value, sheet, lockFixture(), 'later').duplicate, true);
+  assert.equal(scriptContext.constantTimeToken_(ENV.TALKSHOW_REGISTRATION_SECRET, ENV.TALKSHOW_REGISTRATION_SECRET), true);
+  assert.equal(scriptContext.constantTimeToken_('x' + ENV.TALKSHOW_REGISTRATION_SECRET.slice(1), ENV.TALKSHOW_REGISTRATION_SECRET), false);
+  assert.equal(scriptContext.constantTimeToken_('', ''), false);
+});
+
+test('Apps Script writes native Date values and leaves payment blank for consultation', () => {
+  const value = validateRegistration({ ...VALID, plan: 'consultation', session: '05' }, NOW).value;
+  const sheet = sheetFixture();
+  const date = new Date(NOW);
+  scriptContext.persistRegistration_(value, sheet, lockFixture(), date);
+  assert.equal(sheet.data[1][1], date);
+  assert.equal(sheet.data[1][4], '');
+  assert.equal(sheet.data[1][15], '');
+  assert.equal(sheet.data.length, 2);
+});

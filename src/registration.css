@@ -1,0 +1,93 @@
+.bb-registration-online .bb-reg-heading { margin-bottom: 36px; max-width: 780px; }
+.talkshow-site .bb-registration-online .bb-button { font: 700 .95rem/1.5 var(--headline); }
+.bb-reg-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 52px; align-items: start; }
+.bb-reg-form { min-width: 0; }
+.bb-reg-group { min-width: 0; border: 0; padding: 0; margin: 0 0 32px; }
+.bb-reg-group legend { padding: 0 0 18px; font: 700 1.2rem/1.5 var(--headline); letter-spacing: -.02em; }
+.bb-reg-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; align-items: start; }
+.bb-reg-field-wide { grid-column: 1 / -1; }
+.bb-reg-field-stack { display: grid; gap: 22px; }
+.bb-reg-field { display: grid; gap: 9px; min-width: 0; }
+.bb-reg-field > label, .bb-reg-mini-label { font: 600 .9375rem/1.6 var(--headline); }
+.bb-reg-field > label { min-height: 1.6em; }
+.bb-reg-optional { color: var(--bb-muted); font-size: .875rem; font-weight: 400; }
+.bb-reg-required { color: var(--bb-accent); }
+.bb-reg-field input, .bb-reg-field textarea { width: 100%; max-width: 100%; border: 1px solid var(--bb-rule); border-radius: 0; padding: 12px 14px; background: #faf2e7; color: #34352f; font: 400 1rem/1.6 var(--headline); min-height: 52px; }
+.bb-reg-field textarea { resize: vertical; min-height: 112px; }
+.bb-reg-field input:focus, .bb-reg-field textarea:focus, .bb-reg-field select:focus { outline: 2px solid var(--bb-accent); outline-offset: 3px; }
+.bb-reg-field [aria-invalid="true"] { border-color: var(--bb-accent); border-width: 2px; }
+.bb-reg-field .bb-select-wrap select { font-family: var(--headline); font-weight: 500; }
+.talkshow-site .bb-reg-help { color: var(--bb-muted); font-size: .875rem; line-height: 1.7; margin: 0; }
+.bb-reg-required-note { margin: -4px 0 18px !important; }
+.talkshow-site .bb-reg-error { color: var(--bb-accent); font: 600 .875rem/1.6 var(--headline); margin: 0; }
+.bb-reg-error-summary { border: 1px solid var(--bb-accent); border-left-width: 3px; padding: 18px 20px; margin-bottom: 26px; font-size: .9375rem; }
+.bb-reg-error-summary strong { font-family: var(--headline); }
+.bb-reg-error-summary ul { margin: 12px 0 0; padding-left: 20px; }
+.bb-reg-error-summary li { margin-top: 5px; }
+.bb-reg-error-summary a { color: var(--bb-accent); }
+.bb-reg-error-summary:focus, .bb-reg-success:focus { outline: 2px solid var(--bb-accent); outline-offset: 5px; }
+.bb-reg-payment { position: sticky; top: 128px; min-width: 0; padding: 28px; background: var(--bb-surface); border: 1px solid var(--bb-rule); border-top: 3px solid var(--red); }
+.bb-reg-payment .bb-eyebrow { font-size: .875rem; margin-bottom: 8px; }
+.bb-reg-payment h3 { margin: 0; font-size: 1.4rem; }
+.bb-reg-payment h4 { margin: 0 0 12px; font-size: 1.0625rem; }
+.bb-reg-total { font: 700 2rem/1.25 var(--headline); letter-spacing: -.035em; margin: 20px 0 0; }
+.bb-reg-total > span { display: block; color: var(--bb-muted); font: 500 .875rem/1.65 var(--headline); margin-top: 6px; letter-spacing: 0; }
+.bb-reg-payment-rule { height: 1px; background: var(--bb-rule); margin: 24px 0; }
+.bb-reg-qr { margin: 22px auto; width: min(100%, 232px); color: #171717; }
+.bb-reg-qr svg, .bb-reg-qr img, .bb-reg-qr canvas { width: 100%; height: auto; display: block; }
+.talkshow-site .bb-reg-download-qr { background: transparent; cursor: pointer; display: block; width: fit-content; margin: 12px auto 0; padding: 6px 12px; color: var(--bb-accent); border: 1px solid var(--bb-rule); font: 600 .875rem/1.6 var(--headline); text-align: center; text-decoration: none; }
+.bb-reg-download-qr:hover { border-color: var(--bb-accent); text-decoration: underline; }
+.bb-reg-download-qr:focus-visible { outline: 2px solid var(--bb-accent); outline-offset: 3px; }
+.talkshow-site .bb-reg-qr-help { border: 1px dashed var(--bb-rule); padding: 18px; font-size: .875rem; line-height: 1.7; color: var(--bb-muted); margin: 22px 0; }
+.bb-reg-bank { margin: 22px 0; }
+.bb-reg-bank > div { display: grid; gap: 4px; margin-top: 16px; }
+.bb-reg-bank dt { color: var(--bb-muted); font: 500 .875rem/1.5 var(--headline); }
+.bb-reg-bank dd { margin: 0; font: 600 1rem/1.6 var(--headline); overflow-wrap: anywhere; }
+.bb-reg-account { font-variant-numeric: tabular-nums; }
+.bb-reg-copy-control { margin-top: 6px; }
+.talkshow-site .bb-reg-copy { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--bb-accent); font: 600 .875rem/1.5 var(--headline); min-height: 36px; border: 1px solid var(--bb-rule); background: transparent; padding: 6px 10px; cursor: pointer; }
+.bb-reg-copy:hover { border-color: var(--bb-accent); }
+.bb-reg-copy:focus-visible { outline: 2px solid var(--bb-accent); outline-offset: 3px; }
+.bb-reg-transfer { border-top: 1px solid var(--bb-rule); padding-top: 20px; }
+.bb-reg-mini-label { margin: 0 0 8px; }
+.talkshow-site .bb-reg-memo { font: 600 .9375rem/1.7 var(--headline); margin: 0; overflow-wrap: anywhere; user-select: all; }
+.bb-reg-example { font-size: .8125rem; overflow-wrap: anywhere; }
+.bb-reg-check-note { margin-top: 20px !important; }
+.bb-reg-submit-area { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid var(--bb-rule); }
+.bb-reg-submit { width: 100%; gap: 10px; cursor: pointer; }
+.bb-reg-submit:disabled { opacity: .7; cursor: wait; }
+.bb-reg-field input:disabled, .bb-reg-field textarea:disabled, .bb-reg-field select:disabled { opacity: .75; }
+.bb-reg-confirmation-note { margin: 0; font-size: .9375rem; }
+.bb-reg-honey { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bb-reg-success { border-top: 3px solid var(--red); padding-top: 26px; }
+.bb-reg-success > svg { color: var(--bb-accent); margin-bottom: 16px; }
+.bb-reg-success h3 { margin: 0 0 18px; }
+.bb-reg-success .bb-button { margin-top: 26px; }
+.bb-reg-receipt-id { font: 500 .875rem/1.7 var(--headline); border-block: 1px solid var(--bb-rule); padding-block: 14px; }
+.bb-reg-receipt-id span { display: block; overflow-wrap: anywhere; }
+.bb-reg-spinner { animation: bb-reg-rotate 1s linear infinite; }
+@keyframes bb-reg-rotate { to { transform: rotate(360deg); } }
+@media (max-width: 1050px) {
+  .bb-reg-layout { grid-template-columns: minmax(0, 1.5fr) minmax(270px, 1fr); gap: 30px; }
+  .bb-reg-payment { padding: 22px; }
+  .bb-reg-fields-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 850px) {
+  .bb-reg-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .bb-reg-payment { position: static; padding: 26px; }
+  .bb-reg-fields-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bb-reg-qr { width: min(100%, 240px); }
+}
+@media (max-width: 540px) {
+  .bb-reg-fields-grid { grid-template-columns: 1fr; gap: 20px; }
+  .bb-reg-payment { padding: 22px; }
+  .bb-registration-online .bb-reg-heading { margin-bottom: 28px; }
+  .bb-reg-group { margin-bottom: 28px; }
+  .bb-reg-total { font-size: 1.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bb-reg-spinner { animation: none; } }
+
+/* Keep paired input rows aligned even when one label wraps. */
+@media (min-width: 1051px), (min-width: 541px) and (max-width: 850px) {
+  .bb-reg-personal-grid > .bb-reg-field > label { min-height: 3.2em; }
+}
