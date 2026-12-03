@@ -68,21 +68,39 @@ export function createRegistrationHandler({ env = process.env, fetchImpl = fetch
     const registration = Object.fromEntries(REGISTRATION_FIELDS.map(key => [key, checked.value[key]]));
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+    const started = Date.now();
+    const diagnostic = { event: 'talkshow_registration_backend', stage: 'upstream_fetch', upstreamStatus: null, responseHost: null, receiverCode: null };
     try {
       const upstream = await fetchImpl(endpoint, {
         method: 'POST', redirect: 'follow', signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ secret: env.TALKSHOW_REGISTRATION_SECRET, registration }),
       });
+      diagnostic.upstreamStatus = upstream.status;
+      try {
+        const host = new URL(upstream.url).hostname;
+        diagnostic.responseHost = ['script.google.com', 'script.googleusercontent.com', 'accounts.google.com'].includes(host) ? host : 'other';
+      } catch { diagnostic.responseHost = 'unavailable'; }
+      diagnostic.stage = 'upstream_status';
       if (!upstream.ok) throw new Error('upstream_rejected');
-      const receipt = JSON.parse(await boundedText(upstream.body, 4096));
+      diagnostic.stage = 'upstream_body';
+      const receiptText = await boundedText(upstream.body, 4096);
+      diagnostic.stage = 'receipt_json';
+      const receipt = JSON.parse(receiptText);
+      diagnostic.stage = 'receipt_validation';
+      const knownCodes = ['invalid_body', 'unauthorized', 'validation_failed', 'unavailable', 'busy', 'schema_mismatch', 'id_conflict', 'write_failed'];
+      if (knownCodes.includes(receipt?.code)) diagnostic.receiverCode = receipt.code;
       if (receipt?.ok !== true || receipt.persisted !== true || receipt.registrationId !== registration.registrationId || typeof receipt.duplicate !== 'boolean') {
         if (receipt?.code === 'id_conflict') return reply(409, { ok: false, error: 'Thông tin đã thay đổi so với lần gửi trước. Vui lòng kiểm tra và gửi lại đăng ký.' });
         throw new Error('unconfirmed_write');
       }
       return reply(200, { ok: true, registrationId: receipt.registrationId, duplicate: receipt.duplicate });
-    } catch {
-      // Never log payloads, contact details, response bodies or the shared secret.
+    } catch (error) {
+      // Only fixed stage/code labels, status, allowlisted host and elapsed time.
+      // Never log payloads, contact details, full URLs, response text, exceptions'
+      // messages/stacks, registration IDs or the shared secret.
+      const errorType = ['AbortError', 'TimeoutError', 'TypeError', 'SyntaxError', 'Error'].includes(error?.name) ? error.name : 'Error';
+      console.warn(JSON.stringify({ ...diagnostic, errorType, timedOut: controller.signal.aborted, elapsedMs: Date.now() - started }));
       return reply(502, { ok: false, error: 'Chưa nhận được xác nhận lưu đăng ký. Vui lòng thử gửi lại; hệ thống sẽ tránh lưu trùng lần gửi này.' });
     } finally { clearTimeout(timer); }
   };

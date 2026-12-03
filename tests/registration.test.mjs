@@ -196,3 +196,77 @@ test('Apps Script writes native Date values and leaves payment blank for consult
   assert.equal(sheet.data[1][15], '');
   assert.equal(sheet.data.length, 2);
 });
+
+test('Netlify diagnostic logs identify response stages without secrets, PII or raw errors', async () => {
+  const logs = [];
+  const originalWarn = console.warn;
+  const privateText = `${ENV.TALKSHOW_REGISTRATION_SECRET} ${VALID.fullName} ${VALID.email} ${VALID.phone} ${ID}`;
+  console.warn = text => logs.push(JSON.parse(text));
+  try {
+    const cases = [
+      { stage: 'upstream_fetch', status: null, code: null, fetchImpl: async () => { throw new TypeError(privateText); } },
+      { stage: 'upstream_status', status: 403, code: null, fetchImpl: async () => new Response(privateText, { status: 403 }) },
+      { stage: 'receipt_json', status: 200, code: null, fetchImpl: async () => new Response(privateText) },
+      { stage: 'receipt_validation', status: 200, code: 'unauthorized', fetchImpl: async () => json({ ok: false, code: 'unauthorized', secret: privateText }) },
+      { stage: 'receipt_validation', status: 200, code: null, fetchImpl: async () => {
+        const response = json({ ok: false, code: privateText });
+        Object.defineProperty(response, 'url', { value: `https://script.googleusercontent.com/private?token=${ENV.TALKSHOW_REGISTRATION_SECRET}` });
+        return response;
+      } },
+    ];
+    for (const entry of cases) {
+      const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: entry.fetchImpl });
+      assert.equal((await handler(request())).status, 502);
+      const last = logs.at(-1);
+      assert.equal(last.stage, entry.stage);
+      assert.equal(last.upstreamStatus, entry.status);
+      assert.equal(last.receiverCode, entry.code);
+      assert.equal(typeof last.timedOut, 'boolean');
+      assert.ok(last.elapsedMs >= 0 && last.elapsedMs < 18000);
+    }
+    assert.equal(logs.at(-1).responseHost, 'script.googleusercontent.com');
+    const serialized = JSON.stringify(logs);
+    for (const sensitive of [ENV.TALKSHOW_REGISTRATION_SECRET, VALID.fullName, VALID.email, VALID.phone, ID, '/private?token=']) assert.equal(serialized.includes(sensitive), false);
+  } finally { console.warn = originalWarn; }
+});
+
+test('Apps Script diagnostic logs locate live write failures and redact all submitted values', () => {
+  const privateText = `${ENV.TALKSHOW_REGISTRATION_SECRET} ${VALID.fullName} ${VALID.email} ${VALID.phone} ${ID}`;
+  for (const failingStage of ['format_text', 'write_values', 'format_date', 'format_amount', 'flush']) {
+    const sheet = sheetFixture();
+    const getRange = sheet.getRange.bind(sheet);
+    sheet.getRange = (...args) => {
+      const range = getRange(...args);
+      const setFormat = range.setNumberFormat.bind(range);
+      const setValues = range.setValues.bind(range);
+      range.setNumberFormat = format => {
+        if ((failingStage === 'format_text' && format === '@') || (failingStage === 'format_date' && format === 'dd/MM/yyyy HH:mm:ss') || (failingStage === 'format_amount' && format === '#,##0')) throw new Error(`Cannot set number format on typed column: ${privateText}`);
+        return setFormat(format);
+      };
+      range.setValues = values => { if (failingStage === 'write_values') throw new Error(privateText); return setValues(values); };
+      return range;
+    };
+    const logs = [];
+    const values = { TALKSHOW_REGISTRATION_SECRET: ENV.TALKSHOW_REGISTRATION_SECRET, TALKSHOW_SHEET_ID: 'test-sheet', TALKSHOW_SHEET_NAME: 'DangKy' };
+    const context = vm.createContext({
+      console: { info: text => logs.push(JSON.parse(text)), error: text => logs.push(JSON.parse(text)) },
+      ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput: text => ({ text, setMimeType() { return this; } }) },
+      PropertiesService: { getScriptProperties: () => ({ getProperty: key => values[key] }) },
+      SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheet }), flush() { if (failingStage === 'flush') throw new Error(privateText); } },
+      LockService: { getScriptLock: () => lockFixture() },
+    });
+    vm.runInContext(appScriptSource, context);
+    const output = context.doPost({ postData: { contents: JSON.stringify({ secret: ENV.TALKSHOW_REGISTRATION_SECRET, registration: VALID }) } });
+    assert.equal(JSON.parse(output.text).code, 'write_failed');
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].stage, failingStage);
+    assert.equal(logs[0].code, 'write_failed');
+    assert.equal(logs[0].errorKind, failingStage.startsWith('format_') ? 'typed_column_format' : 'unknown_exception');
+    assert.ok(logs[0].elapsedMs >= 0);
+    const serialized = JSON.stringify(logs);
+    for (const sensitive of [ENV.TALKSHOW_REGISTRATION_SECRET, VALID.fullName, VALID.email, VALID.phone, ID, 'Cannot set number format']) assert.equal(serialized.includes(sensitive), false);
+    context.doPost({ postData: { contents: JSON.stringify({ secret: 'incorrect-secret', registration: VALID }) } });
+    assert.equal(logs.at(-1).stage, 'authenticate');
+    assert.equal(logs.at(-1).code, 'unauthorized');
+  }
+});

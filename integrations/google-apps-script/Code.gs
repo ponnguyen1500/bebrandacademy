@@ -96,6 +96,38 @@ function jsonOutput_(body) {
   return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
 }
 
+function diagnosticExceptionKind_(error) {
+  // Inspect messages only for classification. Never return/log the raw message.
+  var message = error && typeof error.message === 'string' ? error.message : '';
+  if (/(?:number\s*format|định dạng số).*(?:column|cột)|typed\s+column|cột\s+có\s+kiểu/i.test(message)) return 'typed_column_format';
+  if (/permission|access denied|not have access|authorization|quyền/i.test(message)) return 'permission_denied';
+  if (/not found|does not exist|unable to open|cannot find|không tìm thấy/i.test(message)) return 'sheet_not_found';
+  if (/invalid.*value|data validation|does not match.*column/i.test(message)) return 'invalid_cell_value';
+  if (/quota|too many|limit exceeded/i.test(message)) return 'service_limit';
+  if (error && error.name === 'SyntaxError') return 'invalid_json';
+  return 'unknown_exception';
+}
+
+function logRegistrationDiagnostic_(diagnostic, code, errorKind) {
+  var stages = ['read_body', 'parse_body', 'load_configuration', 'authenticate', 'validate', 'open_sheet', 'acquire_lock', 'read_headers', 'read_existing', 'duplicate_check', 'expand_rows', 'format_text', 'write_values', 'format_date', 'format_amount', 'flush'];
+  var codes = ['saved', 'duplicate', 'invalid_body', 'unauthorized', 'validation_failed', 'unavailable', 'busy', 'schema_mismatch', 'id_conflict', 'write_failed'];
+  var kinds = ['typed_column_format', 'permission_denied', 'sheet_not_found', 'invalid_cell_value', 'service_limit', 'invalid_json', 'unknown_exception'];
+  var entry = {
+    event: 'talkshow_registration_receiver',
+    stage: stages.indexOf(diagnostic.stage) !== -1 ? diagnostic.stage : 'unknown',
+    code: codes.indexOf(code) !== -1 ? code : 'unknown',
+    elapsedMs: Math.max(0, Date.now() - diagnostic.started)
+  };
+  if (kinds.indexOf(errorKind) !== -1) entry.errorKind = errorKind;
+  if (code === 'write_failed') console.error(JSON.stringify(entry));
+  else console.info(JSON.stringify(entry));
+}
+
+function diagnosticResponse_(result, diagnostic, errorKind) {
+  logRegistrationDiagnostic_(diagnostic, result.ok === true ? (result.duplicate ? 'duplicate' : 'saved') : result.code, errorKind);
+  return jsonOutput_(result);
+}
+
 function doGet() {
   // Public health metadata only. No Sheet IDs, contact data, receipts or secrets.
   return jsonOutput_({ ok: true, service: 'be-brand-talkshow-registration', version: 1 });
@@ -141,14 +173,18 @@ function sameRegistration_(stored, expected) {
   return indices.every(function (index) { return equivalentCell_(stored[index], expected[index]); });
 }
 
-function persistRegistration_(data, sheet, lock, timestamp) {
+function persistRegistration_(data, sheet, lock, timestamp, diagnostic) {
+  diagnostic = diagnostic || { stage: 'acquire_lock', started: Date.now() };
+  diagnostic.stage = 'acquire_lock';
   if (!lock.tryLock(10000)) return { ok: false, code: 'busy' };
   try {
+    diagnostic.stage = 'read_headers';
     var headers = sheet.getRange(1, 1, 1, REGISTRATION_HEADERS.length).getValues()[0];
     if (!REGISTRATION_HEADERS.every(function (value, index) { return headers[index] === value; })) return { ok: false, code: 'schema_mismatch' };
     var expected = rowForRegistration_(data, timestamp);
     // Native Tables can include hundreds of empty rows. Find the final UUID in
     // column A, rather than interpreting the table's formatted extent as data.
+    diagnostic.stage = 'read_existing';
     var capacity = sheet.getMaxRows();
     var ids = sheet.getRange(1, 1, capacity, 1).getValues();
     var lastRow = 1;
@@ -159,47 +195,60 @@ function persistRegistration_(data, sheet, lock, timestamp) {
       // Search every existing registration, not just the last row or a cache.
       for (var i = 1; i < lastRow; i++) {
         if (String(ids[i][0]).toLowerCase() !== data.registrationId) continue;
+        diagnostic.stage = 'duplicate_check';
         var stored = sheet.getRange(i + 1, 1, 1, REGISTRATION_HEADERS.length).getValues()[0];
         if (!sameRegistration_(stored, expected)) return { ok: false, code: 'id_conflict' };
         return { ok: true, persisted: true, registrationId: data.registrationId, duplicate: true };
       }
     }
-    if (lastRow >= capacity) sheet.insertRowsAfter(capacity, 100);
+    if (lastRow >= capacity) { diagnostic.stage = 'expand_rows'; sheet.insertRowsAfter(capacity, 100); }
     var target = sheet.getRange(lastRow + 1, 1, 1, REGISTRATION_HEADERS.length);
     // Respect the native Table's DATE_TIME and NUMBER columns. Phone, UUID and
     // prose explicitly remain text, preserving leading zeroes in telephone data.
+    diagnostic.stage = 'format_text';
     sheet.getRange(lastRow + 1, 1, 1, 1).setNumberFormat('@');
     sheet.getRange(lastRow + 1, 3, 1, 2).setNumberFormat('@');
     sheet.getRange(lastRow + 1, 6, 1, 10).setNumberFormat('@');
     var storedValues = expected.map(function (value) {
       return typeof value === 'number' || Object.prototype.toString.call(value) === '[object Date]' ? value : safeSheetText_(value);
     });
+    diagnostic.stage = 'write_values';
     target.setValues([storedValues]);
+    diagnostic.stage = 'format_date';
     sheet.getRange(lastRow + 1, 2, 1, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
+    diagnostic.stage = 'format_amount';
     sheet.getRange(lastRow + 1, 5, 1, 1).setNumberFormat('#,##0');
+    diagnostic.stage = 'flush';
     SpreadsheetApp.flush();
     return { ok: true, persisted: true, registrationId: data.registrationId, duplicate: false };
   } finally { lock.releaseLock(); }
 }
 
 function doPost(e) {
+  var diagnostic = { stage: 'read_body', started: Date.now() };
   try {
     var body = e && e.postData && e.postData.contents;
-    if (typeof body !== 'string' || body.length > 32768) return jsonOutput_({ ok: false, code: 'invalid_body' });
+    if (typeof body !== 'string' || body.length > 32768) return diagnosticResponse_({ ok: false, code: 'invalid_body' }, diagnostic);
+    diagnostic.stage = 'parse_body';
     var input = JSON.parse(body);
+    diagnostic.stage = 'load_configuration';
     var properties = PropertiesService.getScriptProperties();
-    if (!input || !constantTimeToken_(input.secret, properties.getProperty('TALKSHOW_REGISTRATION_SECRET'))) return jsonOutput_({ ok: false, code: 'unauthorized' });
+    diagnostic.stage = 'authenticate';
+    if (!input || !constantTimeToken_(input.secret, properties.getProperty('TALKSHOW_REGISTRATION_SECRET'))) return diagnosticResponse_({ ok: false, code: 'unauthorized' }, diagnostic);
+    diagnostic.stage = 'validate';
     var checked = validateRegistration(input.registration, Date.now());
-    if (!checked.ok) return jsonOutput_({ ok: false, code: 'validation_failed' });
+    if (!checked.ok) return diagnosticResponse_({ ok: false, code: 'validation_failed' }, diagnostic);
+    diagnostic.stage = 'load_configuration';
     var spreadsheetId = properties.getProperty('TALKSHOW_SHEET_ID');
     var sheetName = properties.getProperty('TALKSHOW_SHEET_NAME') || 'DangKy';
-    if (!spreadsheetId) return jsonOutput_({ ok: false, code: 'unavailable' });
+    if (!spreadsheetId) return diagnosticResponse_({ ok: false, code: 'unavailable' }, diagnostic);
+    diagnostic.stage = 'open_sheet';
     var sheet = SpreadsheetApp.openById(spreadsheetId).getSheetByName(sheetName);
-    if (!sheet) return jsonOutput_({ ok: false, code: 'unavailable' });
+    if (!sheet) return diagnosticResponse_({ ok: false, code: 'unavailable' }, diagnostic);
     var timestamp = new Date();
-    return jsonOutput_(persistRegistration_(checked.value, sheet, LockService.getScriptLock(), timestamp));
+    return diagnosticResponse_(persistRegistration_(checked.value, sheet, LockService.getScriptLock(), timestamp, diagnostic), diagnostic);
   } catch (error) {
     // Deliberately return no stack, contact details, raw payload or token.
-    return jsonOutput_({ ok: false, code: 'write_failed' });
+    return diagnosticResponse_({ ok: false, code: 'write_failed' }, diagnostic, diagnosticExceptionKind_(error));
   }
 }
