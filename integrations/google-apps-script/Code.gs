@@ -121,10 +121,15 @@ function logRegistrationDiagnostic_(diagnostic, code, errorKind) {
   if (kinds.indexOf(errorKind) !== -1) entry.errorKind = errorKind;
   if (code === 'write_failed') console.error(JSON.stringify(entry));
   else console.info(JSON.stringify(entry));
+  return entry;
 }
 
 function diagnosticResponse_(result, diagnostic, errorKind) {
-  logRegistrationDiagnostic_(diagnostic, result.ok === true ? (result.duplicate ? 'duplicate' : 'saved') : result.code, errorKind);
+  var safe = logRegistrationDiagnostic_(diagnostic, result.ok === true ? (result.duplicate ? 'duplicate' : 'saved') : result.code, errorKind);
+  if (diagnostic.authenticated === true && result.ok !== true) {
+    result = Object.assign({}, result, { diagnosticStage: safe.stage });
+    if (safe.errorKind) result.diagnosticErrorKind = safe.errorKind;
+  }
   return jsonOutput_(result);
 }
 
@@ -235,6 +240,7 @@ function doPost(e) {
     var properties = PropertiesService.getScriptProperties();
     diagnostic.stage = 'authenticate';
     if (!input || !constantTimeToken_(input.secret, properties.getProperty('TALKSHOW_REGISTRATION_SECRET'))) return diagnosticResponse_({ ok: false, code: 'unauthorized' }, diagnostic);
+    diagnostic.authenticated = true;
     diagnostic.stage = 'validate';
     var checked = validateRegistration(input.registration, Date.now());
     if (!checked.ok) return diagnosticResponse_({ ok: false, code: 'validation_failed' }, diagnostic);

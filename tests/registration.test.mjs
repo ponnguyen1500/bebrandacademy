@@ -208,19 +208,26 @@ test('Netlify diagnostic logs identify response stages without secrets, PII or r
       { stage: 'upstream_status', status: 403, code: null, fetchImpl: async () => new Response(privateText, { status: 403 }) },
       { stage: 'receipt_json', status: 200, code: null, fetchImpl: async () => new Response(privateText) },
       { stage: 'receipt_validation', status: 200, code: 'unauthorized', fetchImpl: async () => json({ ok: false, code: 'unauthorized', secret: privateText }) },
+      { stage: 'receipt_validation', status: 200, code: 'write_failed', receiverStage: 'format_text', receiverErrorKind: 'typed_column_format', fetchImpl: async () => json({ ok: false, code: 'write_failed', diagnosticStage: 'format_text', diagnosticErrorKind: 'typed_column_format' }) },
       { stage: 'receipt_validation', status: 200, code: null, fetchImpl: async () => {
-        const response = json({ ok: false, code: privateText });
+        const response = json({ ok: false, code: privateText, diagnosticStage: privateText, diagnosticErrorKind: privateText });
         Object.defineProperty(response, 'url', { value: `https://script.googleusercontent.com/private?token=${ENV.TALKSHOW_REGISTRATION_SECRET}` });
         return response;
       } },
     ];
     for (const entry of cases) {
       const handler = createRegistrationHandler({ env: ENV, now: () => NOW, fetchImpl: entry.fetchImpl });
-      assert.equal((await handler(request())).status, 502);
+      const response = await handler(request());
+      assert.equal(response.status, 502);
+      const publicBody = await response.json();
+      assert.equal(publicBody.diagnosticStage, undefined);
+      assert.equal(publicBody.diagnosticErrorKind, undefined);
       const last = logs.at(-1);
       assert.equal(last.stage, entry.stage);
       assert.equal(last.upstreamStatus, entry.status);
       assert.equal(last.receiverCode, entry.code);
+      assert.equal(last.receiverStage, entry.receiverStage || null);
+      assert.equal(last.receiverErrorKind, entry.receiverErrorKind || null);
       assert.equal(typeof last.timedOut, 'boolean');
       assert.ok(last.elapsedMs >= 0 && last.elapsedMs < 18000);
     }
@@ -257,16 +264,22 @@ test('Apps Script diagnostic logs locate live write failures and redact all subm
     });
     vm.runInContext(appScriptSource, context);
     const output = context.doPost({ postData: { contents: JSON.stringify({ secret: ENV.TALKSHOW_REGISTRATION_SECRET, registration: VALID }) } });
-    assert.equal(JSON.parse(output.text).code, 'write_failed');
+    const authenticatedBody = JSON.parse(output.text);
+    assert.equal(authenticatedBody.code, 'write_failed');
+    assert.equal(authenticatedBody.diagnosticStage, failingStage);
+    assert.equal(authenticatedBody.diagnosticErrorKind, failingStage.startsWith('format_') ? 'typed_column_format' : 'unknown_exception');
     assert.equal(logs.length, 1);
     assert.equal(logs[0].stage, failingStage);
     assert.equal(logs[0].code, 'write_failed');
     assert.equal(logs[0].errorKind, failingStage.startsWith('format_') ? 'typed_column_format' : 'unknown_exception');
     assert.ok(logs[0].elapsedMs >= 0);
-    const serialized = JSON.stringify(logs);
+    const serialized = JSON.stringify({ logs, authenticatedBody });
     for (const sensitive of [ENV.TALKSHOW_REGISTRATION_SECRET, VALID.fullName, VALID.email, VALID.phone, ID, 'Cannot set number format']) assert.equal(serialized.includes(sensitive), false);
-    context.doPost({ postData: { contents: JSON.stringify({ secret: 'incorrect-secret', registration: VALID }) } });
+    const unauthenticated = JSON.parse(context.doPost({ postData: { contents: JSON.stringify({ secret: 'incorrect-secret', registration: VALID }) } }).text);
+    assert.deepEqual(unauthenticated, { ok: false, code: 'unauthorized' });
     assert.equal(logs.at(-1).stage, 'authenticate');
     assert.equal(logs.at(-1).code, 'unauthorized');
+    const malformed = JSON.parse(context.doPost({ postData: { contents: '{' } }).text);
+    assert.deepEqual(malformed, { ok: false, code: 'write_failed' });
   }
 });

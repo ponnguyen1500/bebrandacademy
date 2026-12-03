@@ -69,7 +69,7 @@ export function createRegistrationHandler({ env = process.env, fetchImpl = fetch
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
     const started = Date.now();
-    const diagnostic = { event: 'talkshow_registration_backend', stage: 'upstream_fetch', upstreamStatus: null, responseHost: null, receiverCode: null };
+    const diagnostic = { event: 'talkshow_registration_backend', stage: 'upstream_fetch', upstreamStatus: null, responseHost: null, receiverCode: null, receiverStage: null, receiverErrorKind: null };
     try {
       const upstream = await fetchImpl(endpoint, {
         method: 'POST', redirect: 'follow', signal: controller.signal,
@@ -90,6 +90,10 @@ export function createRegistrationHandler({ env = process.env, fetchImpl = fetch
       diagnostic.stage = 'receipt_validation';
       const knownCodes = ['invalid_body', 'unauthorized', 'validation_failed', 'unavailable', 'busy', 'schema_mismatch', 'id_conflict', 'write_failed'];
       if (knownCodes.includes(receipt?.code)) diagnostic.receiverCode = receipt.code;
+      const knownStages = ['read_body', 'parse_body', 'load_configuration', 'authenticate', 'validate', 'open_sheet', 'acquire_lock', 'read_headers', 'read_existing', 'duplicate_check', 'expand_rows', 'format_text', 'write_values', 'format_date', 'format_amount', 'flush', 'unknown'];
+      const knownKinds = ['typed_column_format', 'permission_denied', 'sheet_not_found', 'invalid_cell_value', 'service_limit', 'invalid_json', 'unknown_exception'];
+      if (knownStages.includes(receipt?.diagnosticStage)) diagnostic.receiverStage = receipt.diagnosticStage;
+      if (knownKinds.includes(receipt?.diagnosticErrorKind)) diagnostic.receiverErrorKind = receipt.diagnosticErrorKind;
       if (receipt?.ok !== true || receipt.persisted !== true || receipt.registrationId !== registration.registrationId || typeof receipt.duplicate !== 'boolean') {
         if (receipt?.code === 'id_conflict') return reply(409, { ok: false, error: 'Thông tin đã thay đổi so với lần gửi trước. Vui lòng kiểm tra và gửi lại đăng ký.' });
         throw new Error('unconfirmed_write');
