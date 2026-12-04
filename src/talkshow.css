@@ -5,6 +5,8 @@
 .talkshow-site h3 { font-size: 1.4rem; line-height: 1.3; letter-spacing: -.025em; }
 .talkshow-site h4 { font-size: 1.3rem; line-height: 1.4; margin: 0; }
 .talkshow-site p { line-height: 1.8; }
+.talkshow-site .bb-editorial { line-height: 1.7; }
+.bb-copy .bb-copy-keyword { color: var(--bb-accent); font-weight: 700; }
 .talkshow-site a { text-underline-offset: 5px; }
 .talkshow-site button, .talkshow-site select { font: inherit; }
 .bb-wrap { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
@@ -43,11 +45,15 @@
 .bb-overview { display: grid; grid-template-columns: .8fr 1.3fr 1fr; gap: 32px; padding-block: 26px; margin: 54px 0 30px; border-block: 1px solid var(--bb-rule); font-family: var(--headline); }
 .bb-overview dt { font-size: .875rem; color: var(--bb-muted); margin-bottom: 9px; }
 .bb-overview dd { font-size: 1rem; font-weight: 600; margin: 0; line-height: 1.65; }
-.bb-context { max-width: 1000px; padding-left: 24px; border-left: 3px solid var(--red); margin-bottom: 0; }
+.bb-context { max-width: 70ch; padding-left: 24px; border-left: 3px solid var(--red); margin-bottom: 0; }
 .bb-section { padding-block: 72px; border-bottom: 1px solid var(--bb-rule); }
 .bb-section-heading { margin-bottom: 34px; max-width: 770px; }
 .bb-section-heading > p:last-child { margin-bottom: 0; }
 .bb-section-heading .bb-eyebrow { margin-bottom: 10px; }
+.bb-section.bb-audience-section { padding-top: 0; }
+.bb-section-band { --bb-accent: #fff; --bb-muted: #fff; background: var(--red); color: var(--cream); padding-block: 28px; margin-bottom: 40px; }
+.bb-audience-section .bb-section-band .bb-section-heading { margin-bottom: 0; }
+.bb-section-band .bb-eyebrow { color: #fff; }
 .bb-audience-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; row-gap: 0; }
 /* Share heading, introduction and reason rows across the three audience cards. */
 .bb-audience { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; border-top: 3px solid var(--red); padding-top: 24px; }
@@ -59,11 +65,16 @@
 .bb-muted { color: var(--bb-muted); }
 .bb-subheading { margin: 38px 0 24px; }
 .bb-session-list { border-top: 1px solid var(--bb-rule); }
-.bb-session { display: grid; grid-template-columns: 76px 1fr auto; align-items: start; gap: 28px; padding: 32px 0; border-bottom: 1px solid var(--bb-rule); }
+.bb-session { display: grid; grid-template-columns: 144px minmax(0, 1fr) auto; align-items: start; gap: 28px; padding: 32px 0; border-bottom: 1px solid var(--bb-rule); }
+.bb-session-poster { display: grid; place-items: center; width: 100%; min-width: 0; aspect-ratio: 1; border: 1px solid var(--bb-rule); background: var(--bb-surface); }
+.bb-session-poster .bb-session-number { text-align: center; }
+.bb-session-poster .bb-talkshow-image { display: grid; place-items: center; height: 100%; }
+.bb-session-poster .bb-talkshow-image img { width: 100%; height: 100%; object-fit: contain; }
 .bb-session-number { color: var(--bb-accent); font: 700 2.8rem/1 var(--headline); letter-spacing: -.05em; }
 .bb-session-number span { display: block; margin-bottom: 9px; font-size: .875rem; font-weight: 600; letter-spacing: 0; }
 .bb-status { display: inline-block; padding: 3px 9px; margin-bottom: 12px; border: 1px solid var(--bb-rule); color: var(--bb-muted); font: 600 .875rem/1.5 var(--headline); }
 .bb-session .bb-button { margin-top: 34px; font-size: .875rem; padding-inline: 15px; }
+.bb-session-content { min-width: 0; }
 .bb-session-content h4 { max-width: 650px; }
 .bb-session-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; font-family: var(--headline); font-size: .875rem; line-height: 1.65; margin-top: 19px; }
 .bb-session-meta > span { display: flex; align-items: center; gap: 7px; }
@@ -72,14 +83,23 @@
 .bb-logistics { margin-bottom: 0; font-size: .9375rem; }
 .bb-recap { padding-top: 18px; }
 .bb-recap-grid { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; gap: 42px; }
+.bb-recap-gallery { width: 100%; min-width: 0; }
+.bb-gallery-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.bb-gallery-controls[hidden] { display: none; }
+.bb-gallery-controls > span { flex: 1; text-align: center; color: var(--bb-muted); font: 500 .875rem/1.5 var(--headline); }
+.bb-gallery-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 10px; border: 1px solid var(--bb-rule); background: transparent; color: var(--bb-accent); cursor: pointer; }
+.bb-gallery-button:hover { border-color: var(--bb-accent); }
+.bb-gallery-button:focus-visible { outline: 2px solid var(--bb-accent); outline-offset: 3px; }
+.bb-gallery-button:disabled { opacity: .5; cursor: default; }
 .bb-recap-grid .bb-eyebrow { margin-top: 0; }
 .bb-recap-grid article > p:last-child { margin-bottom: 0; }
 .bb-elapsed { margin-top: 32px; border-top: 1px solid var(--bb-rule); padding-top: 24px; }
 .bb-elapsed h5 { font-size: 1rem; margin-bottom: 0; }
-.bb-benefits { background: var(--ink) var(--paper-dark) center / cover no-repeat; color: var(--cream); border-color: #877c6d; }
-.bb-benefits .bb-eyebrow { color: #f4b8aa; }
-.bb-benefit-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 70px; }
-.bb-benefit-grid article { border-top: 1px solid #938878; padding-top: 26px; }
+.bb-benefits, .bb-theme-dark .bb-benefits { --bb-text: var(--cream); --bb-muted: #fff; --bb-accent: #fff; --bb-rule: var(--cream); background: var(--red); color: var(--bb-text); border-color: var(--red); }
+.bb-benefits .bb-eyebrow { color: #fff; }
+.bb-benefit-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; }
+.bb-benefit-grid article { --bb-text: #34352f; --bb-muted: #62594d; --bb-rule: #a79a86; --bb-accent: #a62f1f; --bb-surface: #faf2e7; min-width: 0; padding: 28px; border: 1px solid var(--cream); background: var(--cream) var(--paper) center / cover no-repeat; color: var(--bb-text); }
+.bb-benefit-grid article .bb-eyebrow { color: var(--bb-accent); }
 .bb-benefit-grid p:last-child { margin-bottom: 0; }
 .bb-pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .bb-price-card { display: flex; flex-direction: column; border: 1px solid var(--bb-rule); padding: 28px; background: var(--bb-surface); }
@@ -100,7 +120,9 @@
 .bb-group-tiers dt { line-height: 1.5; }
 .bb-group-tiers dd { margin: 0; font-weight: 700; white-space: nowrap; }
 .bb-pricing-note { max-width: 850px; margin: 24px 0 0; color: var(--bb-muted); font-size: .9375rem; }
+.bb-faq-section { --bb-text: var(--cream); --bb-muted: #d2c5b2; --bb-rule: #958875; --bb-accent: #f4b8aa; background: var(--ink); color: var(--bb-text); }
 .bb-faq-layout { display: grid; grid-template-columns: .8fr 1.3fr; gap: 56px; }
+.bb-faq-section .bb-faq-layout .bb-section-heading { margin-bottom: 0; }
 .bb-faq-list details { border-block: 1px solid var(--bb-rule); }
 .bb-faq-list summary { display: flex; justify-content: space-between; align-items: start; gap: 20px; cursor: pointer; list-style: none; padding: 23px 0; font: 600 1.1rem/1.65 var(--headline); }
 .bb-faq-list summary::-webkit-details-marker { display: none; }
@@ -128,13 +150,12 @@
 .bb-footer nav a:hover { color: #f4b8aa; }
 .bb-theme-dark { --bb-text: #eee1cf; --bb-muted: #d2c5b2; --bb-rule: #958875; --bb-surface: #ffffff08; --bb-accent: #f4b8aa; }
 .bb-theme-dark::before, .bb-theme-dark .bb-header { background-color: var(--ink); background-image: var(--paper-dark); }
-.bb-theme-dark .bb-benefits { background-image: none; background-color: #17191766; }
 .bb-theme-dark .bb-button-outline { border-color: #dca390; }
 @media (max-width: 1050px) {
   .bb-header-inner { gap: 20px; }
   .bb-navigation { gap: 16px; }
   .bb-hero-grid { gap: 36px; }
-  .bb-session { grid-template-columns: 62px 1fr; gap: 24px; }
+  .bb-session { grid-template-columns: 128px minmax(0, 1fr); gap: 24px; }
   .bb-session .bb-button { grid-column: 2; justify-self: start; margin-top: 0; }
   .bb-price-card { padding: 22px; }
   .bb-price-series { padding: 21px; }
@@ -149,6 +170,9 @@
 }
 @media (max-width: 850px) {
   .bb-wrap { width: calc(100% - 40px); }
+  .bb-section:where(:not(.bb-registration)) { padding-block: 56px; }
+  .bb-section:where(:not(.bb-registration)) .bb-section-heading { margin-bottom: 24px; }
+  .bb-section-band { padding-block: 24px; margin-bottom: 30px; }
   .bb-header-inner { min-height: 88px; padding-block: 12px; }
   .bb-logo { height: 56px; }
   .bb-menu-button { display: grid; }
@@ -165,10 +189,16 @@
   .bb-audience-grid { grid-template-columns: 1fr; gap: 30px; }
   .bb-audience { display: block; grid-row: auto; }
   .bb-audience h3 { min-height: 0; }
+  .bb-audience p { margin-block: 14px; }
   .bb-audience-reason { margin-top: 18px; }
+  .bb-audience-reason p { margin-bottom: 0; }
+  .bb-subheading { margin: 28px 0 18px; }
+  .bb-session { grid-template-columns: 96px minmax(0, 1fr); gap: 22px; }
   .bb-recap-grid { grid-template-columns: 1fr; gap: 28px; }
+  .bb-recap-gallery { max-width: 600px; }
   .bb-recap-grid .bb-talkshow-image { max-width: 600px; }
-  .bb-benefit-grid { gap: 30px; }
+  .bb-benefit-grid { gap: 20px; }
+  .bb-benefit-grid article { padding: 24px; }
   .bb-pricing-grid { grid-template-columns: 1fr; gap: 20px; }
   .bb-price-card { padding: 28px; }
   .bb-price-series { padding: 27px; }
@@ -184,15 +214,18 @@
   .bb-header-actions { gap: 4px; }
   .bb-header-cta { padding-inline: 15px; }
   .bb-section { padding-block: 46px; }
+  .bb-section:where(:not(.bb-registration)) .bb-section-heading { margin-bottom: 20px; }
+  .bb-section-band { padding-block: 22px; margin-bottom: 26px; }
   .bb-overview { grid-template-columns: 1fr; gap: 20px; padding-block: 24px; }
   .bb-overview dt { margin-bottom: 4px; }
   .bb-context { padding-left: 16px; }
-  .bb-session { grid-template-columns: 44px minmax(0, 1fr); gap: 18px; padding-block: 28px; }
+  .bb-session { grid-template-columns: 80px minmax(0, 1fr); gap: 18px 16px; padding-block: 24px; }
   .bb-session-number { font-size: 2.25rem; }
   .bb-session-content h4 { font-size: 1.2rem; text-wrap: initial; }
   .bb-session-meta { flex-direction: column; gap: 8px; }
-  .bb-session .bb-button { width: 100%; }
+  .bb-session .bb-button { grid-column: 1 / -1; width: 100%; }
   .bb-benefit-grid { grid-template-columns: 1fr; }
+  .bb-benefit-grid article { padding: 22px; }
   .bb-footer-inner { gap: 20px; }
   .bb-footer .bb-logo { height: 64px; }
   .bb-price-card { padding: 24px; }

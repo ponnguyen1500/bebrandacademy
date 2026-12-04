@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X, Moon, Sun, ChevronDown, CalendarDays, Clock3, Video, MapPin } from 'lucide-react';
+import { Menu, X, Moon, Sun, ChevronDown, CalendarDays, Clock3, Video, MapPin, ArrowLeft, ArrowRight } from 'lucide-react';
 import { talkshowContent as content } from './talkshowContent.js';
 import { sectionHref } from './talkshowRouting.js';
 import './talkshow.css';
@@ -10,7 +10,7 @@ const FACEBOOK = 'https://www.facebook.com/BEBrand.branding?locale=vi_VN';
 const navigation = [['doi-tuong', 'Dành cho ai'], ['lo-trinh', 'Lịch Talkshow'], ['quyen-loi', 'Quyền lợi'], ['bang-gia', 'Bảng giá']];
 
 function formatDate(date) {
-  if (!date) return 'Lịch sẽ được công bố';
+  if (!date) return 'Lịch sẽ được công bố sau';
   const [year, month, day] = date.split('-');
   return `${day}/${month}/${year}`;
 }
@@ -37,11 +37,43 @@ function TalkshowImage({ image, priority = false }) {
   </a>;
 }
 
+// Render only the source's exact emphasis phrases; no HTML from the source documents.
+function TalkshowCopy({ text, highlights = [] }) {
+  const matches = highlights.map(phrase => ({ phrase, start: text.indexOf(phrase) }))
+    .filter(match => match.start >= 0).sort((a, b) => a.start - b.start);
+  const parts = [];
+  let cursor = 0;
+  for (const { phrase, start } of matches) {
+    if (start < cursor) continue;
+    if (start > cursor) parts.push(text.slice(cursor, start));
+    parts.push(<strong className="bb-copy-keyword" key={start}>{phrase}</strong>);
+    cursor = start + phrase.length;
+  }
+  if (cursor < text.length) parts.push(text.slice(cursor));
+  return <span className="bb-copy">{parts}</span>;
+}
+
+function RecapGallery({ images }) {
+  const [index, setIndex] = useState(0);
+  const image = images[index] || images[0];
+  if (!image) return null;
+  const multiple = images.length > 1;
+  const move = direction => setIndex(current => (current + direction + images.length) % images.length);
+  return <div className="bb-recap-gallery" role="region" aria-label="Hình ảnh recap buổi Talkshow 01" aria-roledescription={multiple ? 'bộ sưu tập ảnh' : undefined}>
+    <div id="talkshow-recap-image"><TalkshowImage image={image} /></div>
+    {multiple && <div className="bb-gallery-controls">
+      <button type="button" className="bb-gallery-button" aria-label="Xem ảnh recap trước" aria-controls="talkshow-recap-image" onClick={() => move(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
+      <span aria-live="polite" aria-atomic="true">Ảnh {index + 1} / {images.length}</span>
+      <button type="button" className="bb-gallery-button" aria-label="Xem ảnh recap tiếp theo" aria-controls="talkshow-recap-image" onClick={() => move(1)}><ArrowRight size={20} aria-hidden="true" /></button>
+    </div>}
+  </div>;
+}
+
 function SessionMeta({ session }) {
   return <div className="bb-session-meta">
     <span><CalendarDays size={17} aria-hidden="true" /><time dateTime={session.dateISO || undefined}>{formatDate(session.dateISO)}</time></span>
     {session.startTime && <span><Clock3 size={17} aria-hidden="true" />{session.startTime}–{session.endTime}</span>}
-    <span>{session.mode === 'Offline' ? <MapPin size={17} aria-hidden="true" /> : <Video size={17} aria-hidden="true" />}{session.mode}</span>
+    <span>{session.format === 'hybrid' || session.mode === 'Offline' ? <MapPin size={17} aria-hidden="true" /> : <Video size={17} aria-hidden="true" />}{session.mode}</span>
   </div>;
 }
 
@@ -93,7 +125,7 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
             <div>
               <p className="bb-eyebrow">{content.series.kicker}</p>
               <h1 id="talkshow-title">Branding &amp;<br />Performance<br /><span>Foundation</span></h1>
-              <p className="bb-hero-intro">{content.series.introduction[1]}</p>
+              <p className="bb-hero-intro bb-editorial"><TalkshowCopy text={content.series.introduction[1]} highlights={content.series.highlights.introduction[1]} /></p>
               <div className="bb-actions">
                 <SectionLink className="bb-button" section="dang-ky" onNavigate={go}>Đăng ký tham gia</SectionLink>
                 <SectionLink className="bb-text-link" section="lo-trinh" onNavigate={go}>Xem lịch 5 buổi</SectionLink>
@@ -103,20 +135,24 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
           </div>
           <dl className="bb-overview">
             <div><dt>Hành trình</dt><dd>05 buổi Talkshow</dd></div>
-            <div><dt>Hình thức</dt><dd>Online buổi 1–4 · Offline buổi 5</dd></div>
+            <div><dt>Hình thức</dt><dd>{content.series.formatLabel}</dd></div>
             <div><dt>Diễn giả</dt><dd>Ni Nguyễn &amp; Bảo Nhân</dd></div>
           </dl>
-          <p className="bb-context">{content.series.introduction[0]}</p>
+          <p className="bb-context bb-editorial"><TalkshowCopy text={content.series.introduction[0]} highlights={content.series.highlights.introduction[0]} /></p>
         </div>
       </section>
 
-      <section id="doi-tuong" className="bb-section bb-anchor" aria-labelledby="audience-title">
+      <section id="doi-tuong" className="bb-section bb-audience-section bb-anchor" aria-labelledby="audience-title">
+        <div className="bb-section-band">
+          <div className="bb-wrap">
+            <div className="bb-section-heading"><p className="bb-eyebrow">Đối tượng tham dự</p><h2 id="audience-title">Chuỗi Talkshow dành cho ai?</h2></div>
+          </div>
+        </div>
         <div className="bb-wrap">
-          <div className="bb-section-heading"><p className="bb-eyebrow">Đối tượng tham dự</p><h2 id="audience-title">Chuỗi Talkshow dành cho ai?</h2></div>
           <div className="bb-audience-grid">
             {content.audience.map(group => <article className="bb-audience" key={group.id}>
-              <h3>{group.title}</h3><p>{group.needs}</p>
-              <div className="bb-audience-reason"><h4>Vì sao nên tham gia?</h4><p>{group.reason}</p></div>
+              <h3>{group.title}</h3><p className="bb-editorial"><TalkshowCopy text={group.needs} highlights={group.highlights.needs} /></p>
+              <div className="bb-audience-reason"><h4>Vì sao nên tham gia?</h4><p className="bb-editorial"><TalkshowCopy text={group.reason} highlights={group.highlights.reason} /></p></div>
             </article>)}
           </div>
         </div>
@@ -129,13 +165,14 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
             <h3 className="bb-subheading">Chương trình sắp diễn ra</h3>
             <div className="bb-session-list">
               {upcoming.map(session => <article key={session.id} className="bb-session">
-                <div className="bb-session-number"><span>Buổi</span>{session.id}</div>
+                <div className="bb-session-poster">
+                  {session.poster ? <TalkshowImage image={session.poster} /> : <div className="bb-session-number"><span>Buổi</span>{session.id}</div>}
+                </div>
                 <div className="bb-session-content">
                   <span className="bb-status">{session.sourceStatus === 'tba' ? 'Sẽ công bố lịch' : 'Sắp diễn ra'}</span>
                   <h4>{session.title}</h4>
                   <SessionMeta session={session} />
                   <p className="bb-speakers"><strong>Diễn giả:</strong> {session.speakers.join(' & ')}{session.guestNote && <> cùng {session.guestNote}</>}</p>
-                  {session.mode === 'Offline' && <p className="bb-muted bb-logistics">Địa điểm sẽ được công bố.</p>}
                 </div>
                 <SectionLink className="bb-button bb-button-outline" section="dang-ky" onNavigate={go} onSelect={() => registerFor(session)} aria-label={`${session.sourceStatus === 'tba' ? 'Nhận thông tin' : 'Đăng ký'} buổi ${session.id}`}>{session.sourceStatus === 'tba' ? 'Nhận thông tin' : 'Đăng ký buổi này'}</SectionLink>
               </article>)}
@@ -145,13 +182,13 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
           <div id="da-dien-ra" className="bb-recap bb-anchor">
             <h3 className="bb-subheading">Chương trình đã diễn ra</h3>
             <div className="bb-recap-grid">
-              <TalkshowImage image={content.recap.image} />
+              <RecapGallery images={content.recap.images} />
               <article>
                 <p className="bb-eyebrow">Buổi {firstSession.id} · Đã diễn ra</p>
                 <h4>{firstSession.title}</h4>
                 <SessionMeta session={firstSession} />
                 <p className="bb-speakers"><strong>Diễn giả:</strong> {firstSession.speakers.join(' & ')}</p>
-                {content.recap.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                {content.recap.paragraphs.map((paragraph, index) => <p className="bb-editorial" key={index}><TalkshowCopy text={paragraph} highlights={content.recap.highlights.paragraphs[index]} /></p>)}
               </article>
             </div>
             {elapsed.length > 0 && <div className="bb-elapsed"><h4>Lịch đã qua</h4>{elapsed.map(session => <article key={session.id}><h5>Buổi {session.id} · {session.title}</h5><SessionMeta session={session} /></article>)}</div>}
@@ -162,13 +199,13 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
       <section id="quyen-loi" className="bb-section bb-benefits bb-anchor" aria-labelledby="benefits-title">
         <div className="bb-wrap">
           <div className="bb-section-heading"><p className="bb-eyebrow">Quyền lợi khi tham gia</p><h2 id="benefits-title">Kiến thức để tiếp tục ứng dụng</h2></div>
-          <div className="bb-benefit-grid">{content.benefits.map(benefit => <article key={benefit.id}><h3>{benefit.title}</h3>{benefit.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</article>)}</div>
+          <div className="bb-benefit-grid">{content.benefits.map(benefit => <article key={benefit.id}><h3>{benefit.title}</h3>{benefit.paragraphs.map((paragraph, index) => <p className="bb-editorial" key={index}><TalkshowCopy text={paragraph} highlights={benefit.highlights.paragraphs[index]} /></p>)}</article>)}</div>
         </div>
       </section>
 
       <section id="bang-gia" className="bb-section bb-anchor" aria-labelledby="pricing-title">
         <div className="bb-wrap">
-          <div className="bb-section-heading"><p className="bb-eyebrow">Giá &amp; chính sách ưu đãi</p><h2 id="pricing-title">Chọn cách tham gia phù hợp</h2><p>{content.pricing.introduction}</p></div>
+          <div className="bb-section-heading"><p className="bb-eyebrow">Giá &amp; chính sách ưu đãi</p><h2 id="pricing-title">Chọn cách tham gia phù hợp</h2><p className="bb-editorial"><TalkshowCopy text={content.pricing.introduction} highlights={content.pricing.highlights.introduction} /></p></div>
           <div className="bb-pricing-grid">{content.pricing.options.map(plan => <article key={plan.id} className={`bb-price-card${plan.id === 'series' ? ' bb-price-series' : ''}`}>
             <h3>{plan.title}</h3>
             {plan.amount ? <p className="bb-price">
@@ -178,7 +215,7 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
               </span>
               <span className="bb-price-unit">VNĐ / {plan.unit}</span>
             </p> : <p className="bb-price bb-group-price"><strong>Ưu đãi theo nhóm</strong></p>}
-            <p>{plan.description}</p>
+            <p className="bb-editorial"><TalkshowCopy text={plan.description} highlights={plan.highlights.description} /></p>
             {plan.tiers && <dl className="bb-group-tiers">{plan.tiers.map(tier => <div key={tier.label}><dt>{tier.label}</dt><dd>Giảm {tier.discountPercent}%</dd></div>)}</dl>}
             <SectionLink className={`bb-button${plan.id !== 'series' ? ' bb-button-outline' : ''}`} section="dang-ky" onNavigate={go} onSelect={() => selectPlan(plan.id)}>{plan.id === 'group' ? 'Hỏi giá theo nhóm' : plan.id === 'series' ? 'Chọn combo buổi 2-3-4' : 'Chọn buổi lẻ'}</SectionLink>
           </article>)}</div>
@@ -186,10 +223,10 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
         </div>
       </section>
 
-      <section id="cau-hoi" className="bb-section bb-anchor" aria-labelledby="faq-title">
+      <section id="cau-hoi" className="bb-section bb-faq-section bb-anchor" aria-labelledby="faq-title">
         <div className="bb-wrap bb-faq-layout">
           <div className="bb-section-heading"><p className="bb-eyebrow">Giải đáp cùng Bê</p><h2 id="faq-title">Câu hỏi thường gặp</h2></div>
-          <div className="bb-faq-list">{content.faq.map(item => <details key={item.id} open><summary>{item.question}<ChevronDown size={20} aria-hidden="true" /></summary><p>{item.answer}</p></details>)}</div>
+          <div className="bb-faq-list">{content.faq.map(item => <details key={item.id} open><summary>{item.question}<ChevronDown size={20} aria-hidden="true" /></summary><p className="bb-editorial"><TalkshowCopy text={item.answer} highlights={item.highlights.answer} /></p></details>)}</div>
         </div>
       </section>
 
