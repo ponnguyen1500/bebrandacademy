@@ -1,12 +1,11 @@
-// Prepared public content from the supplied Talkshow sheet.
-// sourceCells refer to the original sheet snapshot; source.userOverrides records
-// later direct user corrections. Internal briefs are excluded.
+// Public copy and editorial emphasis transcribed from the approved source documents.
+// Source metadata and internal editorial notes are never rendered on the page.
 export const talkshowContent = {
   "source": {
     "url": "https://docs.google.com/spreadsheets/d/1ptbDC3wQjYePqZsAUWxHTE4umDADwebu0Ah6VdfRcZw/edit",
     "sheet": "Talkshow 5 buổi",
     "readRange": "A1:J60",
-    "snapshotDate": "2026-12-03",
+    "snapshotDate": "2026-12-04",
     "primaryContentColumn": "E",
     "userOverrides": [
       {
@@ -19,16 +18,33 @@ export const talkshowContent = {
           "pricing.introduction",
           "pricing.options.series"
         ]
+      },
+      {
+        "date": "2026-12-04",
+        "source": "Feedback 1 — Sheet rút gọn và Google Docs nhấn chữ",
+        "fields": [
+          "series.introduction",
+          "audience",
+          "sessions.05",
+          "recap.paragraphs",
+          "benefits",
+          "pricing.introduction",
+          "pricing.options.*.description",
+          "faq",
+          "*.highlights"
+        ]
       }
-    ]
+    ],
+    "formattingDocument": "https://docs.google.com/document/d/1FNkhSbEUA6eTd6mx_MhIge6mdeQTcyj9S2FA4eT7KU0/edit?tab=t.0",
+    "editorialNote": "Copy rút gọn từ Sheet; cụm in đậm/tô đỏ và phần chỉnh sửa bổ sung từ Google Docs ngày 04/12/2026. Giữ chủ đề buổi 04 và giá gốc combo 897.000đ đã được Founder chốt."
   },
   "series": {
     "title": "Branding & Performance Foundation",
     "kicker": "1st series Talkshow",
     "label": "Chuỗi Talkshow 5 buổi",
     "introduction": [
-      "Có những lầm tưởng rất cơ bản nhưng nhiều người mắc phải trong Marketing là Branding và Performance là hai hoạt động tách biệt và vận hành một cách độc lập. Nhưng trên thực tế, để đánh giá đúng hiệu quả của một chiến lược Marketing ta cần hiểu rõ cách hai lĩnh vực này vận hành, bổ trợ và cùng tạo ra giá trị cho thương hiệu.",
-      "Branding & Performance Foundation là chuỗi Talkshow gồm 5 buổi, được xây dựng nhằm hệ thống hóa kiến thức từ cơ bản đến chuyên môn nhằm mở rộng góc nhìn và giúp người tham gia tiếp cận những phương pháp ứng dụng trong môi trường thực tế."
+      "Branding và Performance thường hay bị xem là hai hoạt động độc lập và tách biệt nhau. Tuy nhiên, để đánh giá đúng hiệu quả của một chiến lược Marketing, cần hiểu cách hai lĩnh vực này vận hành, bổ trợ và cùng tạo ra giá trị cho thương hiệu.",
+      "Branding & Performance Foundation là chuỗi Talkshow gồm 5 buổi, được xây dựng nhằm hệ thống hóa kiến thức từ nền tảng đến chuyên sâu, mở rộng tư duy và cung cấp phương pháp ứng dụng thực tiễn cho người tham gia."
     ],
     "image": {
       "label": "Key visual chuỗi Talkshow",
@@ -43,35 +59,77 @@ export const talkshowContent = {
     },
     "sourceCells": [
       "E2"
-    ]
+    ],
+    "highlights": {
+      "introduction": [
+        [
+          "hai hoạt động độc lập và tách biệt nhau",
+          "vận hành, bổ trợ và cùng tạo ra giá trị cho thương hiệu"
+        ],
+        [
+          "chuỗi Talkshow gồm 5 buổi",
+          "hệ thống hóa kiến thức từ nền tảng đến chuyên sâu",
+          "phương pháp ứng dụng thực tiễn"
+        ]
+      ]
+    },
+    "formatLabel": "Buổi 1–4: Zoom · Buổi 5: Offline HCM & Livestream Zoom"
   },
   "audience": [
     {
       "id": "audience-1",
       "title": "Brander/Marketer trẻ",
-      "needs": "Dành cho các bạn newbie hoặc các bạn trẻ đã có một khoảng thời gian làm việc trong vị trí Branding/Performance nói riêng và ngành Marketing nói chung. Với mong muốn bổ sung kiến thức nền tảng, mở rộng góc nhìn, tìm kiếm những phương pháp phù hợp nhằm ứng dụng và phát triển trong công việc.",
-      "reason": "Chuỗi hội thảo giúp Brander/Marketer trẻ hệ thống hóa kiến thức, hiểu rõ hơn về mối liên hệ giữa Branding và Performance trong thời đại số, từ đó có thêm cơ sở để phát triển chuyên môn của bản thân.",
+      "needs": "Dành cho các bạn Newbie hoặc Fresher muốn bổ sung kiến thức nền tảng, mở rộng góc nhìn và tìm kiếm phương pháp ứng dụng Branding & Performance vào công việc.",
+      "reason": "Chuỗi hội thảo giúp hệ thống hóa kiến thức, hiểu rõ mối liên hệ giữa Branding và Performance trong thời đại số, từ đó phát triển chuyên môn.",
       "sourceCells": [
         "E3"
-      ]
+      ],
+      "highlights": {
+        "needs": [
+          "Newbie hoặc Fresher",
+          "Branding & Performance vào công việc"
+        ],
+        "reason": [
+          "hệ thống hóa kiến thức",
+          "mối liên hệ giữa Branding và Performance trong thời đại số"
+        ]
+      }
     },
     {
       "id": "audience-2",
       "title": "Nhân sự cấp cao (level M&C)",
-      "needs": "Dành cho cấp quản lý và lãnh đạo đang phụ trách hoạch định chiến lược tổng thể, triển khai kế hoạch và điều hành đội ngũ. Mong muốn có tư duy chính xác và phù hợp hơn trong quá trình đưa ra định hướng, quản lý và đánh giá hiệu quả.",
-      "reason": "Chuỗi hội thảo giúp nhân sự cấp C & M kết nối tư duy chiến lược với hoạt động thực tiễn, từ đó có thêm cơ sở để đưa ra những quyết định Marketing phù hợp với mục tiêu doanh nghiệp.",
+      "needs": "Dành cho cấp quản lý và lãnh đạo với mong muốn củng cố tư duy chiến lược, nâng cao năng lực hoạch định, quản lý và đánh giá hiệu quả hoạt động Marketing.",
+      "reason": "Chuỗi hội thảo giúp kết nối tư duy chiến lược với thực tiễn triển khai, tạo cơ sở đưa ra định hướng và quyết định Marketing phù hợp với mục tiêu doanh nghiệp.",
       "sourceCells": [
         "E3"
-      ]
+      ],
+      "highlights": {
+        "needs": [
+          "cấp quản lý và lãnh đạo",
+          "hoạch định, quản lý và đánh giá hiệu quả"
+        ],
+        "reason": [
+          "kết nối tư duy chiến lược với thực tiễn triển khai"
+        ]
+      }
     },
     {
       "id": "audience-3",
       "title": "Chủ doanh nghiệp (Founder/Owner)",
-      "needs": "Dành cho những anh/chị trực tiếp đầu tư và chịu trách nhiệm về thương hiệu, doanh nghiệp, mong muốn hiểu rõ hơn các hoạt động Marketing đang được triển khai và giá trị thực tế mà chúng mang lại.",
-      "reason": "Chuỗi hội thảo mang đến góc nhìn từ nhiều khía cạnh về cả thương hiệu lẫn hiệu quả kinh doanh trong doanh nghiệp, hỗ trợ Founder/Owner hiểu rõ hơn những gì doanh nghiệp đang mắc phải, đang làm tốt và phát triển những giá trị mà các hoạt động Marketing hướng đến.",
+      "needs": "Dành cho những người trực tiếp đầu tư và chịu trách nhiệm về thương hiệu, doanh nghiệp, mong muốn hiểu rõ hơn các hoạt động Marketing đang được triển khai và giá trị thực tế mà chúng mang lại.",
+      "reason": "Chuỗi hội thảo cung cấp góc nhìn toàn diện về thương hiệu và hiệu quả kinh doanh, giúp nhận diện vấn đề, đánh giá những gì đang làm tốt và định hướng phát triển hoạt động Marketing.",
       "sourceCells": [
         "E3"
-      ]
+      ],
+      "highlights": {
+        "needs": [
+          "người trực tiếp đầu tư và chịu trách nhiệm về thương hiệu",
+          "hiểu rõ hơn các hoạt động Marketing"
+        ],
+        "reason": [
+          "góc nhìn toàn diện về thương hiệu và hiệu quả kinh doanh"
+        ]
+      }
     }
   ],
   "sessions": [
@@ -155,7 +213,7 @@ export const talkshowContent = {
     },
     {
       "id": "05",
-      "title": "Chủ đề sẽ được công bố sau",
+      "title": "Special Offline: Chủ đề sẽ được công bố sau",
       "dateISO": null,
       "startTime": null,
       "endTime": null,
@@ -165,35 +223,48 @@ export const talkshowContent = {
         "Bảo Nhân"
       ],
       "guestNote": "2 khách mời là chủ doanh nghiệp SME và Corporate",
-      "mode": "Offline",
+      "mode": "Offline HCM & Livestream Zoom",
       "sourceStatus": "tba",
       "sourceCells": [
         "E4",
         "D2",
         "F4",
         "C6"
-      ]
+      ],
+      "format": "hybrid"
     }
   ],
   "recap": {
     "sessionId": "01",
     "paragraphs": [
-      "Ở buổi talkshow đầu tiên hai speaker tập trung vào việc làm rõ định nghĩa, vai trò, và cơ chế hỗ trợ lẫn nhau giữa Branding và Performance trong hoạt động Marketing của doanh nghiệp.",
-      "Thông qua những chia sẻ và trao đổi từ diễn giả, đưa ra những case study thực tế, người tham gia đã có cơ hội nhìn nhận rõ hơn cách hai lĩnh vực này bổ trợ nhau, thay vì đánh giá Branding và Performance là những hoạt động riêng lẻ."
+      "Buổi Talkshow đầu tiên, hai speaker đã tập trung làm rõ định nghĩa, vai trò và mối liên kết giữa Branding & Performance trong hoạt động Marketing của doanh nghiệp.",
+      "Thông qua chia sẻ của diễn giả và các case study thực tế, người tham gia nhìn nhận rõ hơn cách Branding và Performance bổ trợ nhau, thay vì đánh giá là hai hoạt động riêng lẻ."
     ],
-    "image": {
-      "label": "Ảnh recap buổi 01",
-      "ratio": "16:9",
-      "src": "/images/talkshow/session-01-recap.png",
-      "alt": "Ảnh chụp màn hình buổi Talkshow 01 trên Zoom với diễn giả và người tham dự.",
-      "width": 1512,
-      "height": 850,
-      "sourceCells": [
-        "D5"
-      ]
-    },
     "sourceCells": [
       "E5"
+    ],
+    "highlights": {
+      "paragraphs": [
+        [
+          "định nghĩa, vai trò và mối liên kết giữa Branding & Performance"
+        ],
+        [
+          "Branding và Performance bổ trợ nhau"
+        ]
+      ]
+    },
+    "images": [
+      {
+        "label": "Ảnh recap buổi 01",
+        "ratio": "16:9",
+        "src": "/images/talkshow/session-01-recap.png",
+        "alt": "Ảnh chụp màn hình buổi Talkshow 01 trên Zoom với diễn giả và người tham dự.",
+        "width": 1512,
+        "height": 850,
+        "sourceCells": [
+          "D5"
+        ]
+      }
     ]
   },
   "benefits": [
@@ -201,26 +272,45 @@ export const talkshowContent = {
       "id": "learning-materials",
       "title": "Tài liệu học tập",
       "paragraphs": [
-        "Được cung cấp slide bài giảng độc quyền từ chương trình, giúp hệ thống hoá lại những kiến thức và nội dung chuyên môn được các speaker chia sẻ trong từng buổi.",
-        "Được cung cấp bản record để có thể xem lại nội dung, tham khảo những phần chia sẻ chuyên môn Q&A và củng cố kiến thức sau buổi Talkshow."
+        "Cung cấp slide độc quyền, tổng hợp kiến thức và nội dung chuyên môn từ các diễn giả trong từng buổi.",
+        "Cung cấp bản ghi (record) để xem lại nội dung, phần chia sẻ chuyên môn và Q&A sau chương trình."
       ],
       "sourceCells": [
         "E6"
-      ]
+      ],
+      "highlights": {
+        "paragraphs": [
+          [
+            "slide độc quyền"
+          ],
+          [
+            "bản ghi (record)",
+            "phần chia sẻ chuyên môn và Q&A"
+          ]
+        ]
+      }
     },
     {
       "id": "fifth-session",
-      "title": "Buổi Talkshow thứ 5",
+      "title": "Thư mời tri ân",
       "paragraphs": [
-        "Tặng buổi Talkshow thứ 5 khi mua đủ ba buổi hoặc mua theo gói."
+        "Tặng buổi Talkshow thứ 5 (offline) khi mua đủ ba buổi hoặc mua combo buổi 2-3-4."
       ],
       "sourceCells": [
         "E6"
-      ]
+      ],
+      "highlights": {
+        "paragraphs": [
+          [
+            "Tặng buổi Talkshow thứ 5 (offline)",
+            "combo buổi 2-3-4"
+          ]
+        ]
+      }
     }
   ],
   "pricing": {
-    "introduction": "Tùy theo nhu cầu tìm hiểu và kế hoạch tham gia, các bạn có thể lựa chọn đăng ký từng buổi, combo buổi 2-3-4 hoặc đăng ký theo nhóm để nhận ưu đãi hấp dẫn.",
+    "introduction": "Với các hình thức đăng ký linh hoạt, người tham gia có thể lựa chọn theo buổi lẻ, combo buổi 2-3-4 hoặc theo nhóm tùy nhu cầu học tập và định hướng chuyên môn.",
     "options": [
       {
         "id": "single",
@@ -232,7 +322,12 @@ export const talkshowContent = {
         "description": "Phù hợp với người muốn tập trung tìm hiểu một chủ đề cụ thể hoặc lựa chọn những buổi Talkshow phù hợp với nhu cầu chuyên môn hiện tại.",
         "sourceCells": [
           "E7"
-        ]
+        ],
+        "highlights": {
+          "description": [
+            "một chủ đề cụ thể"
+          ]
+        }
       },
       {
         "id": "series",
@@ -247,19 +342,25 @@ export const talkshowContent = {
           "03",
           "04"
         ],
-        "description": "Lựa chọn dành cho người muốn theo dõi trọn vẹn hành trình chuỗi hội thảo, tiếp cận các kiến thức nền tảng và mở rộng góc nhìn xuyên suốt về Branding & Performance.",
+        "description": "Dành cho người muốn tham gia xuyên suốt chương trình, hệ thống hóa kiến thức và có góc nhìn toàn diện về Branding & Performance.",
         "sourceCells": [
           "E7"
-        ]
+        ],
+        "highlights": {
+          "description": [
+            "tham gia xuyên suốt chương trình",
+            "góc nhìn toàn diện về Branding & Performance"
+          ]
+        }
       },
       {
         "id": "group",
-        "title": "Theo nhóm",
+        "title": "Đăng ký nhóm",
         "amount": null,
         "currency": "VND",
         "unit": null,
         "priceLabel": "Ưu đãi theo nhóm",
-        "description": "Đăng ký cùng đồng nghiệp, bạn bè hoặc những người có chung mối quan tâm đến Branding và Marketing để nhận chính sách ưu đãi theo số lượng thành viên.",
+        "description": "Cùng bạn bè, đồng nghiệp tham gia để nhận ưu đãi theo số lượng thành viên:",
         "tiers": [
           {
             "label": "Nhóm 2 người",
@@ -282,22 +383,39 @@ export const talkshowContent = {
         ],
         "sourceCells": [
           "E7"
-        ]
+        ],
+        "highlights": {
+          "description": [
+            "ưu đãi theo số lượng thành viên"
+          ]
+        }
       }
     ],
     "sourceCells": [
       "E7"
-    ]
+    ],
+    "highlights": {
+      "introduction": [
+        "buổi lẻ, combo buổi 2-3-4 hoặc theo nhóm"
+      ]
+    }
   },
   "faq": [
     {
       "id": "record-and-slides",
-      "question": "Bê ơi, làm thế nào để có thể nhận được slide bài giảng và bản Record của buổi Talkshow đã hoàn thành rùi ạ?",
-      "answer": "Bản record và slide bài giảng là quyền lợi của người tham gia. Ban tổ chức sẽ gửi đầy đủ qua email và nhóm Zalo của chương trình. Bạn có thể thoải mái lắng nghe, thảo luận cùng diễn giả và xem lại tài liệu sau buổi Talkshow.",
+      "question": "Bê ơi, làm thế nào để có thể nhận được slide bài giảng và bản record của buổi Talkshow đã hoàn thành?",
+      "answer": "Bản record và slide bài giảng là quyền lợi dành cho người tham gia, được Ban tổ chức gửi qua email và nhóm Zalo chương trình. Bạn có thể thoải mái lắng nghe, thảo luận cùng diễn giả và xem lại tài liệu sau Talkshow.",
       "sourceCells": [
         "E8",
         "C8"
-      ]
+      ],
+      "highlights": {
+        "answer": [
+          "quyền lợi dành cho người tham gia",
+          "email và nhóm Zalo",
+          "xem lại tài liệu sau Talkshow"
+        ]
+      }
     }
   ]
 };
