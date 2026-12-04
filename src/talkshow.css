@@ -65,16 +65,18 @@
 .bb-muted { color: var(--bb-muted); }
 .bb-subheading { margin: 38px 0 24px; }
 .bb-session-list { border-top: 1px solid var(--bb-rule); }
-.bb-session { display: grid; grid-template-columns: 144px minmax(0, 1fr) auto; align-items: start; gap: 28px; padding: 32px 0; border-bottom: 1px solid var(--bb-rule); }
-.bb-session-poster { display: grid; place-items: center; width: 100%; min-width: 0; aspect-ratio: 1; border: 1px solid var(--bb-rule); background: var(--bb-surface); }
-.bb-session-poster .bb-session-number { text-align: center; }
+.bb-session { display: grid; grid-template-columns: 144px 64px minmax(0, 1fr) auto; grid-template-areas: "poster number content action"; align-items: start; gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--bb-rule); }
+.bb-session-poster { grid-area: poster; display: grid; place-items: center; width: 100%; min-width: 0; aspect-ratio: 1; border: 1px solid var(--bb-rule); background: var(--bb-surface); }
+.bb-session-poster.is-placeholder { border-style: dashed; }
+.bb-placeholder-label { max-width: 100%; padding: 6px; color: var(--bb-muted); text-align: center; font: 600 .875rem/1.45 var(--headline); }
+.bb-placeholder-label small { display: block; margin-top: 4px; font-size: .75rem; line-height: 1.3; font-weight: 500; }
 .bb-session-poster .bb-talkshow-image { display: grid; place-items: center; height: 100%; }
 .bb-session-poster .bb-talkshow-image img { width: 100%; height: 100%; object-fit: contain; }
-.bb-session-number { color: var(--bb-accent); font: 700 2.8rem/1 var(--headline); letter-spacing: -.05em; }
+.bb-session-number { grid-area: number; color: var(--bb-accent); font: 700 2.8rem/1 var(--headline); letter-spacing: -.05em; }
 .bb-session-number span { display: block; margin-bottom: 9px; font-size: .875rem; font-weight: 600; letter-spacing: 0; }
 .bb-status { display: inline-block; padding: 3px 9px; margin-bottom: 12px; border: 1px solid var(--bb-rule); color: var(--bb-muted); font: 600 .875rem/1.5 var(--headline); }
-.bb-session .bb-button { margin-top: 34px; font-size: .875rem; padding-inline: 15px; }
-.bb-session-content { min-width: 0; }
+.bb-session .bb-button { grid-area: action; margin-top: 34px; font-size: .875rem; padding-inline: 15px; }
+.bb-session-content { grid-area: content; min-width: 0; }
 .bb-session-content h4 { max-width: 650px; }
 .bb-session-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; font-family: var(--headline); font-size: .875rem; line-height: 1.65; margin-top: 19px; }
 .bb-session-meta > span { display: flex; align-items: center; gap: 7px; }
@@ -83,14 +85,24 @@
 .bb-logistics { margin-bottom: 0; font-size: .9375rem; }
 .bb-recap { padding-top: 18px; }
 .bb-recap-grid { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; gap: 42px; }
-.bb-recap-gallery { width: 100%; min-width: 0; }
-.bb-gallery-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
-.bb-gallery-controls[hidden] { display: none; }
-.bb-gallery-controls > span { flex: 1; text-align: center; color: var(--bb-muted); font: 500 .875rem/1.5 var(--headline); }
-.bb-gallery-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 10px; border: 1px solid var(--bb-rule); background: transparent; color: var(--bb-accent); cursor: pointer; }
+.bb-recap-gallery { --bb-gallery-control-surface: var(--cream); width: 100%; min-width: 0; }
+.bb-gallery-stage { position: relative; min-width: 0; margin-inline: 22px; }
+.bb-gallery-stage > #talkshow-recap-image { display: grid; place-items: center; width: 100%; min-width: 0; aspect-ratio: 16 / 9; }
+.bb-gallery-stage .bb-talkshow-image { display: grid; place-items: center; height: 100%; }
+.bb-gallery-stage .bb-talkshow-image img { width: 100%; height: 100%; object-fit: contain; }
+.bb-gallery-placeholder { display: grid; place-items: center; align-content: center; width: 100%; height: 100%; min-width: 0; padding: 16px; border: 1px dashed var(--bb-rule); background: var(--bb-surface); color: var(--bb-muted); text-align: center; font: 600 .875rem/1.5 var(--headline); }
+.bb-gallery-placeholder small { display: block; margin-top: 5px; font-size: .75rem; font-weight: 500; }
+.bb-gallery-button { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 10px; border: 1px solid var(--bb-accent); border-radius: 50%; background: var(--bb-gallery-control-surface); color: var(--bb-accent); cursor: pointer; }
+.bb-gallery-prev { left: -22px; }
+.bb-gallery-next { right: -22px; }
 .bb-gallery-button:hover { border-color: var(--bb-accent); }
 .bb-gallery-button:focus-visible { outline: 2px solid var(--bb-accent); outline-offset: 3px; }
 .bb-gallery-button:disabled { opacity: .5; cursor: default; }
+.bb-gallery-dots { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0; margin-top: 8px; }
+.bb-gallery-dot { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--bb-accent); cursor: pointer; }
+.bb-gallery-dot::before { content: ''; display: block; width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 50%; background: transparent; }
+.bb-gallery-dot[aria-current="true"]::before { background: currentColor; }
+.bb-gallery-dot:focus-visible { outline: 2px solid var(--bb-accent); outline-offset: 2px; }
 .bb-recap-grid .bb-eyebrow { margin-top: 0; }
 .bb-recap-grid article > p:last-child { margin-bottom: 0; }
 .bb-elapsed { margin-top: 32px; border-top: 1px solid var(--bb-rule); padding-top: 24px; }
@@ -151,12 +163,13 @@
 .bb-theme-dark { --bb-text: #eee1cf; --bb-muted: #d2c5b2; --bb-rule: #958875; --bb-surface: #ffffff08; --bb-accent: #f4b8aa; }
 .bb-theme-dark::before, .bb-theme-dark .bb-header { background-color: var(--ink); background-image: var(--paper-dark); }
 .bb-theme-dark .bb-button-outline { border-color: #dca390; }
+.bb-theme-dark .bb-recap-gallery { --bb-gallery-control-surface: var(--ink); }
 @media (max-width: 1050px) {
   .bb-header-inner { gap: 20px; }
   .bb-navigation { gap: 16px; }
   .bb-hero-grid { gap: 36px; }
-  .bb-session { grid-template-columns: 128px minmax(0, 1fr); gap: 24px; }
-  .bb-session .bb-button { grid-column: 2; justify-self: start; margin-top: 0; }
+  .bb-session { grid-template-columns: 112px 56px minmax(0, 1fr); grid-template-areas: "poster number content" "poster number action"; gap: 18px 20px; }
+  .bb-session .bb-button { justify-self: start; margin-top: 0; }
   .bb-price-card { padding: 22px; }
   .bb-price-series { padding: 21px; }
   .bb-registration-grid { gap: 50px; }
@@ -193,7 +206,6 @@
   .bb-audience-reason { margin-top: 18px; }
   .bb-audience-reason p { margin-bottom: 0; }
   .bb-subheading { margin: 28px 0 18px; }
-  .bb-session { grid-template-columns: 96px minmax(0, 1fr); gap: 22px; }
   .bb-recap-grid { grid-template-columns: 1fr; gap: 28px; }
   .bb-recap-gallery { max-width: 600px; }
   .bb-recap-grid .bb-talkshow-image { max-width: 600px; }
@@ -219,11 +231,11 @@
   .bb-overview { grid-template-columns: 1fr; gap: 20px; padding-block: 24px; }
   .bb-overview dt { margin-bottom: 4px; }
   .bb-context { padding-left: 16px; }
-  .bb-session { grid-template-columns: 80px minmax(0, 1fr); gap: 18px 16px; padding-block: 24px; }
-  .bb-session-number { font-size: 2.25rem; }
+  .bb-session { grid-template-columns: 80px minmax(0, 1fr); grid-template-areas: "poster number" "content content" "action action"; gap: 18px 16px; padding-block: 24px; }
+  .bb-session-number { align-self: center; font-size: 2.25rem; }
   .bb-session-content h4 { font-size: 1.2rem; text-wrap: initial; }
   .bb-session-meta { flex-direction: column; gap: 8px; }
-  .bb-session .bb-button { grid-column: 1 / -1; width: 100%; }
+  .bb-session .bb-button { width: 100%; }
   .bb-benefit-grid { grid-template-columns: 1fr; }
   .bb-benefit-grid article { padding: 22px; }
   .bb-footer-inner { gap: 20px; }
