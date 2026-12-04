@@ -31,10 +31,10 @@ function SectionLink({ section = 'tong-quan', onNavigate, onSelect, children, ..
   }}>{children}</a>;
 }
 
-function ImagePlaceholder({ image }) {
-  return <div className="bb-image-placeholder" role="img" aria-label={`Vị trí ${image.label}, tỷ lệ ${image.ratio}`} style={{ aspectRatio: image.ratio.replace(':', ' / ') }}>
-    <span>{image.label}<small>{image.ratio}</small></span>
-  </div>;
+function TalkshowImage({ image, priority = false }) {
+  return <a className="bb-talkshow-image" href={image.src} target="_blank" rel="noopener noreferrer" aria-label={`Xem ${image.label} kích thước đầy đủ (mở tab mới)`}>
+    <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" />
+  </a>;
 }
 
 function SessionMeta({ session }) {
@@ -99,7 +99,7 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
                 <SectionLink className="bb-text-link" section="lo-trinh" onNavigate={go}>Xem lịch 5 buổi</SectionLink>
               </div>
             </div>
-            <ImagePlaceholder image={content.series.image} />
+            <TalkshowImage image={content.series.image} priority />
           </div>
           <dl className="bb-overview">
             <div><dt>Hành trình</dt><dd>05 buổi Talkshow</dd></div>
@@ -145,7 +145,7 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
           <div id="da-dien-ra" className="bb-recap bb-anchor">
             <h3 className="bb-subheading">Chương trình đã diễn ra</h3>
             <div className="bb-recap-grid">
-              <ImagePlaceholder image={content.recap.image} />
+              <TalkshowImage image={content.recap.image} />
               <article>
                 <p className="bb-eyebrow">Buổi {firstSession.id} · Đã diễn ra</p>
                 <h4>{firstSession.title}</h4>

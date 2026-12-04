@@ -33,6 +33,10 @@ export const talkshowContent = {
     "image": {
       "label": "Key visual chuỗi Talkshow",
       "ratio": "4:3",
+      "src": "/images/talkshow/series-key-visual.png",
+      "alt": "Key visual chuỗi Talkshow Branding & Performance Foundation với hành trình 5 buổi.",
+      "width": 1500,
+      "height": 1125,
       "sourceCells": [
         "D2"
       ]
@@ -180,6 +184,10 @@ export const talkshowContent = {
     "image": {
       "label": "Ảnh recap buổi 01",
       "ratio": "16:9",
+      "src": "/images/talkshow/session-01-recap.png",
+      "alt": "Ảnh chụp màn hình buổi Talkshow 01 trên Zoom với diễn giả và người tham dự.",
+      "width": 1512,
+      "height": 850,
       "sourceCells": [
         "D5"
       ]

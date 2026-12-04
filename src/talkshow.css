@@ -37,8 +37,9 @@
 .bb-hero-intro { margin-top: 24px; max-width: 59ch; }
 .bb-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-top: 28px; }
 .bb-text-link { font: 700 .95rem/1.5 var(--headline); }
-.bb-image-placeholder { width: 100%; border: 1px dashed var(--bb-rule); display: grid; place-items: center; text-align: center; padding: 24px; color: var(--bb-muted); background: transparent; font: 600 .95rem/1.65 var(--headline); }
-.bb-image-placeholder small { display: block; font-size: .875rem; font-weight: 500; margin-top: 5px; }
+.bb-talkshow-image { display: block; width: 100%; min-width: 0; cursor: zoom-in; }
+.bb-talkshow-image img { display: block; width: 100%; height: auto; }
+.bb-talkshow-image:focus-visible { outline: 2px solid var(--bb-accent); outline-offset: 4px; }
 .bb-overview { display: grid; grid-template-columns: .8fr 1.3fr 1fr; gap: 32px; padding-block: 26px; margin: 54px 0 30px; border-block: 1px solid var(--bb-rule); font-family: var(--headline); }
 .bb-overview dt { font-size: .875rem; color: var(--bb-muted); margin-bottom: 9px; }
 .bb-overview dd { font-size: 1rem; font-weight: 600; margin: 0; line-height: 1.65; }
@@ -129,7 +130,6 @@
 .bb-theme-dark::before, .bb-theme-dark .bb-header { background-color: var(--ink); background-image: var(--paper-dark); }
 .bb-theme-dark .bb-benefits { background-image: none; background-color: #17191766; }
 .bb-theme-dark .bb-button-outline { border-color: #dca390; }
-.bb-theme-dark .bb-image-placeholder { border-color: var(--bb-rule); }
 @media (max-width: 1050px) {
   .bb-header-inner { gap: 20px; }
   .bb-navigation { gap: 16px; }
@@ -159,7 +159,7 @@
   .bb-anchor { scroll-margin-top: 108px; }
   .bb-hero { padding-block: 44px; }
   .bb-hero-grid { grid-template-columns: 1fr; gap: 34px; }
-  .bb-hero-grid .bb-image-placeholder { max-width: 600px; }
+  .bb-hero-grid .bb-talkshow-image { max-width: 600px; }
   .talkshow-site .bb-hero h1 { font-size: clamp(2.8rem, 7.5vw, 4rem); }
   .bb-overview { gap: 22px; margin-top: 38px; }
   .bb-audience-grid { grid-template-columns: 1fr; gap: 30px; }
@@ -167,7 +167,7 @@
   .bb-audience h3 { min-height: 0; }
   .bb-audience-reason { margin-top: 18px; }
   .bb-recap-grid { grid-template-columns: 1fr; gap: 28px; }
-  .bb-recap-grid .bb-image-placeholder { max-width: 600px; }
+  .bb-recap-grid .bb-talkshow-image { max-width: 600px; }
   .bb-benefit-grid { gap: 30px; }
   .bb-pricing-grid { grid-template-columns: 1fr; gap: 20px; }
   .bb-price-card { padding: 28px; }
