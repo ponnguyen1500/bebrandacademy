@@ -255,6 +255,7 @@ export const talkshowContent = {
     },
     "images": [
       {
+        "id": "recap-01",
         "label": "Ảnh recap buổi 01",
         "ratio": "16:9",
         "src": "/images/talkshow/session-01-recap.png",
@@ -264,6 +265,21 @@ export const talkshowContent = {
         "sourceCells": [
           "D5"
         ]
+      },
+      {
+        "id": "recap-02",
+        "label": "Ảnh recap 02",
+        "ratio": "16:9"
+      },
+      {
+        "id": "recap-03",
+        "label": "Ảnh recap 03",
+        "ratio": "16:9"
+      },
+      {
+        "id": "recap-04",
+        "label": "Ảnh recap 04",
+        "ratio": "16:9"
       }
     ]
   },

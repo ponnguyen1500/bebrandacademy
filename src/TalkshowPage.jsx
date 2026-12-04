@@ -60,12 +60,21 @@ function RecapGallery({ images }) {
   const multiple = images.length > 1;
   const move = direction => setIndex(current => (current + direction + images.length) % images.length);
   return <div className="bb-recap-gallery" role="region" aria-label="Hình ảnh recap buổi Talkshow 01" aria-roledescription={multiple ? 'bộ sưu tập ảnh' : undefined}>
-    <div id="talkshow-recap-image"><TalkshowImage image={image} /></div>
-    {multiple && <div className="bb-gallery-controls">
-      <button type="button" className="bb-gallery-button" aria-label="Xem ảnh recap trước" aria-controls="talkshow-recap-image" onClick={() => move(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
-      <span aria-live="polite" aria-atomic="true">Ảnh {index + 1} / {images.length}</span>
-      <button type="button" className="bb-gallery-button" aria-label="Xem ảnh recap tiếp theo" aria-controls="talkshow-recap-image" onClick={() => move(1)}><ArrowRight size={20} aria-hidden="true" /></button>
+    <div className="bb-gallery-stage">
+      <div id="talkshow-recap-image" role="group" aria-label={`Ảnh ${index + 1} / ${images.length}`}>
+        {image.src ? <TalkshowImage image={image} /> : <div className="bb-gallery-placeholder" role="img" aria-label={`${image.label} — chờ cập nhật`}>
+          <span>{image.label}</span><small>Chờ cập nhật · {image.ratio}</small>
+        </div>}
+      </div>
+      {multiple && <>
+        <button type="button" className="bb-gallery-button bb-gallery-prev" aria-label="Xem ảnh recap trước" aria-controls="talkshow-recap-image" onClick={() => move(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
+        <button type="button" className="bb-gallery-button bb-gallery-next" aria-label="Xem ảnh recap tiếp theo" aria-controls="talkshow-recap-image" onClick={() => move(1)}><ArrowRight size={20} aria-hidden="true" /></button>
+      </>}
+    </div>
+    {multiple && <div className="bb-gallery-dots" role="group" aria-label="Chọn ảnh recap">
+      {images.map((item, imageIndex) => <button type="button" key={item.id || item.src || imageIndex} className="bb-gallery-dot" aria-label={`Xem ảnh recap ${imageIndex + 1} / ${images.length}`} aria-controls="talkshow-recap-image" aria-current={imageIndex === index ? 'true' : undefined} onClick={() => setIndex(imageIndex)} />)}
     </div>}
+    <span className="bb-sr-only" role="status" aria-live="polite" aria-atomic="true">Ảnh {index + 1} / {images.length}{!image.src && ' — chờ cập nhật'}</span>
   </div>;
 }
 
@@ -165,9 +174,10 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
             <h3 className="bb-subheading">Chương trình sắp diễn ra</h3>
             <div className="bb-session-list">
               {upcoming.map(session => <article key={session.id} className="bb-session">
-                <div className="bb-session-poster">
-                  {session.poster ? <TalkshowImage image={session.poster} /> : <div className="bb-session-number"><span>Buổi</span>{session.id}</div>}
+                <div className={`bb-session-poster${session.poster ? '' : ' is-placeholder'}`} role={session.poster ? undefined : 'img'} aria-label={session.poster ? undefined : `Ảnh poster buổi ${session.id} — chờ cập nhật`}>
+                  {session.poster ? <TalkshowImage image={session.poster} /> : <span className="bb-placeholder-label">Ảnh poster<small>1:1</small></span>}
                 </div>
+                <div className="bb-session-number"><span>Buổi</span>{session.id}</div>
                 <div className="bb-session-content">
                   <span className="bb-status">{session.sourceStatus === 'tba' ? 'Sẽ công bố lịch' : 'Sắp diễn ra'}</span>
                   <h4>{session.title}</h4>
