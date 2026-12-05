@@ -49,10 +49,10 @@ export const talkshowContent = {
     "image": {
       "label": "Key visual chuỗi Talkshow",
       "ratio": "4:3",
-      "src": "/images/talkshow/series-key-visual.png",
+      "src": "/images/talkshow/series-key-visual-20261205.webp",
       "alt": "Key visual chuỗi Talkshow Branding & Performance Foundation với hành trình 5 buổi.",
-      "width": 1500,
-      "height": 1125,
+      "width": 4688,
+      "height": 3516,
       "sourceCells": [
         "D2"
       ]
