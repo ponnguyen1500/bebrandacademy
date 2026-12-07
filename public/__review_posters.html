@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Bê Brand — Poster review</title>
+  <style>body{margin:0;font:14px sans-serif;background:#ddd}header{padding:12px;background:#fff;display:flex;gap:12px;align-items:center}button{padding:10px}iframe{display:block;width:390px;height:820px;margin:20px auto;border:1px solid #aaa;max-width:100%}</style>
+</head>
+<body>
+  <header>Poster review <button data-width="320">320 px</button><button data-width="390">390 px</button><button data-width="1065">1050 px content</button></header>
+  <iframe id="preview-frame" title="Talkshow poster responsive preview" src="/#/talkshow?section=lo-trinh"></iframe>
+  <script>document.querySelectorAll('[data-width]').forEach(button=>button.addEventListener('click',()=>document.querySelector('iframe').style.width=button.dataset.width+'px'));</script>
+</body>
+</html>
