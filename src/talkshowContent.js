@@ -170,7 +170,15 @@ export const talkshowContent = {
         "E4",
         "D2",
         "F4"
-      ]
+      ],
+      "poster": {
+        "label": "poster buổi 02",
+        "ratio": "1:1",
+        "src": "/images/talkshow/session-02-poster-20261208.webp",
+        "alt": "Poster buổi 02 — Branding Foundation: Phía sau một thương hiệu được lựa chọn, diễn giả Ni Nguyễn, ngày 12/12/2026.",
+        "width": 1500,
+        "height": 1500
+      }
     },
     {
       "id": "03",
@@ -189,14 +197,22 @@ export const talkshowContent = {
         "E4",
         "D2",
         "F4"
-      ]
+      ],
+      "poster": {
+        "label": "poster buổi 03",
+        "ratio": "1:1",
+        "src": "/images/talkshow/session-03-poster-20261208.webp",
+        "alt": "Poster buổi 03 — Performance Foundation: Phía sau mỗi quyết định tăng trưởng, diễn giả Đặng Bảo Nhân, ngày 19/12/2026.",
+        "width": 1500,
+        "height": 1500
+      }
     },
     {
       "id": "04",
       "title": "Branding & Performance: Chơi game kinh doanh, chiến thuật hay may rủi",
       "dateISO": "2026-12-26",
-      "startTime": "13:00",
-      "endTime": "16:00",
+      "startTime": "14:00",
+      "endTime": "17:00",
       "timeZone": "Asia/Ho_Chi_Minh",
       "speakers": [
         "Ni Nguyễn",
@@ -209,7 +225,15 @@ export const talkshowContent = {
         "E4",
         "D2",
         "F4"
-      ]
+      ],
+      "poster": {
+        "label": "poster buổi 04",
+        "ratio": "1:1",
+        "src": "/images/talkshow/session-04-poster-20261208.webp",
+        "alt": "Poster buổi 04 — Branding & Performance: Chơi game kinh doanh, chiến thuật hay may rủi, diễn giả Ni Nguyễn và Đặng Bảo Nhân, ngày 26/12/2026.",
+        "width": 1500,
+        "height": 1500
+      }
     },
     {
       "id": "05",
@@ -231,7 +255,15 @@ export const talkshowContent = {
         "F4",
         "C6"
       ],
-      "format": "hybrid"
+      "format": "hybrid",
+      "poster": {
+        "label": "poster buổi 05",
+        "ratio": "1:1",
+        "src": "/images/talkshow/session-05-poster-20261208.webp",
+        "alt": "Poster buổi 05 — Special Offline cùng Ni Nguyễn, Đặng Bảo Nhân và hai khách mời sẽ được công bố sau.",
+        "width": 1500,
+        "height": 1500
+      }
     }
   ],
   "recap": {
