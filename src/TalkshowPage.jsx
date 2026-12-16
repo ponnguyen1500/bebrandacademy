@@ -53,28 +53,29 @@ function TalkshowCopy({ text, highlights = [] }) {
   return <span className="bb-copy">{parts}</span>;
 }
 
-function RecapGallery({ images }) {
+function RecapGallery({ sessionId, images }) {
   const [index, setIndex] = useState(0);
   const image = images[index] || images[0];
   if (!image) return null;
+  const imageId = `talkshow-recap-image-${sessionId}`;
   const multiple = images.length > 1;
   const move = direction => setIndex(current => (current + direction + images.length) % images.length);
-  return <div className="bb-recap-gallery" role="region" aria-label="Hình ảnh recap buổi Talkshow 01" aria-roledescription={multiple ? 'bộ sưu tập ảnh' : undefined}>
+  return <div className="bb-recap-gallery" role="region" aria-label={`Hình ảnh recap buổi Talkshow ${sessionId}`} aria-roledescription={multiple ? 'bộ sưu tập ảnh' : undefined}>
     <div className="bb-gallery-stage">
-      <div id="talkshow-recap-image" role="group" aria-label={`Ảnh ${index + 1} / ${images.length}`}>
+      <div className="bb-gallery-frame" id={imageId} role="group" aria-label={`Ảnh ${index + 1} / ${images.length}`}>
         {image.src ? <TalkshowImage image={image} /> : <div className="bb-gallery-placeholder" role="img" aria-label={`${image.label} — chờ cập nhật`}>
           <span>{image.label}</span><small>Chờ cập nhật · {image.ratio}</small>
         </div>}
       </div>
       {multiple && <>
-        <button type="button" className="bb-gallery-button bb-gallery-prev" aria-label="Xem ảnh recap trước" aria-controls="talkshow-recap-image" onClick={() => move(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
-        <button type="button" className="bb-gallery-button bb-gallery-next" aria-label="Xem ảnh recap tiếp theo" aria-controls="talkshow-recap-image" onClick={() => move(1)}><ArrowRight size={20} aria-hidden="true" /></button>
+        <button type="button" className="bb-gallery-button bb-gallery-prev" aria-label={`Xem ảnh recap trước của buổi ${sessionId}`} aria-controls={imageId} onClick={() => move(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
+        <button type="button" className="bb-gallery-button bb-gallery-next" aria-label={`Xem ảnh recap tiếp theo của buổi ${sessionId}`} aria-controls={imageId} onClick={() => move(1)}><ArrowRight size={20} aria-hidden="true" /></button>
       </>}
     </div>
-    {multiple && <div className="bb-gallery-dots" role="group" aria-label="Chọn ảnh recap">
-      {images.map((item, imageIndex) => <button type="button" key={item.id || item.src || imageIndex} className="bb-gallery-dot" aria-label={`Xem ảnh recap ${imageIndex + 1} / ${images.length}`} aria-controls="talkshow-recap-image" aria-current={imageIndex === index ? 'true' : undefined} onClick={() => setIndex(imageIndex)} />)}
+    {multiple && <div className="bb-gallery-dots" role="group" aria-label={`Chọn ảnh recap buổi ${sessionId}`}>
+      {images.map((item, imageIndex) => <button type="button" key={item.id || item.src || imageIndex} className="bb-gallery-dot" aria-label={`Xem ảnh recap ${imageIndex + 1} / ${images.length} của buổi ${sessionId}`} aria-controls={imageId} aria-current={imageIndex === index ? 'true' : undefined} onClick={() => setIndex(imageIndex)} />)}
     </div>}
-    <span className="bb-sr-only" role="status" aria-live="polite" aria-atomic="true">Ảnh {index + 1} / {images.length}{!image.src && ' — chờ cập nhật'}</span>
+    <span className="bb-sr-only" role="status" aria-live="polite" aria-atomic="true">Buổi {sessionId} · Ảnh {index + 1} / {images.length}{!image.src && ' — chờ cập nhật'}</span>
   </div>;
 }
 
@@ -92,7 +93,6 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
   const [selection, setSelection] = useState({ plan: '', session: '' });
   const upcoming = content.sessions.filter(session => ['upcoming', 'tba'].includes(scheduleState(session)));
   const elapsed = content.sessions.filter(session => scheduleState(session) === 'elapsed');
-  const firstSession = content.sessions.find(session => session.id === content.recap.sessionId);
 
   useEffect(() => setMenuOpen(false), [activeSection]);
   useEffect(() => {
@@ -191,16 +191,20 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
           </div>
           <div id="da-dien-ra" className="bb-recap bb-anchor">
             <h3 className="bb-subheading">Chương trình đã diễn ra</h3>
-            <div className="bb-recap-grid">
-              <RecapGallery images={content.recap.images} />
-              <article>
-                <p className="bb-eyebrow">Buổi {firstSession.id} · Đã diễn ra</p>
-                <h4>{firstSession.title}</h4>
-                <SessionMeta session={firstSession} />
-                <p className="bb-speakers"><strong>Diễn giả:</strong> {firstSession.speakers.join(' & ')}</p>
-                {content.recap.paragraphs.map((paragraph, index) => <p className="bb-editorial" key={index}><TalkshowCopy text={paragraph} highlights={content.recap.highlights.paragraphs[index]} /></p>)}
-              </article>
-            </div>
+            {content.recaps.map(recap => {
+              const session = content.sessions.find(item => item.id === recap.sessionId);
+              if (!session) return null;
+              return <div className="bb-recap-grid" key={session.id}>
+                <RecapGallery sessionId={session.id} images={recap.images} />
+                <article>
+                  <p className="bb-eyebrow">Buổi {session.id} · Đã diễn ra</p>
+                  <h4>{session.title}</h4>
+                  <SessionMeta session={session} />
+                  <p className="bb-speakers"><strong>Diễn giả:</strong> {session.speakers.join(' & ')}</p>
+                  {recap.paragraphs.map((paragraph, index) => <p className="bb-editorial" key={index}><TalkshowCopy text={paragraph} highlights={recap.highlights.paragraphs[index]} /></p>)}
+                </article>
+              </div>;
+            })}
             {elapsed.length > 0 && <div className="bb-elapsed"><h4>Lịch đã qua</h4>{elapsed.map(session => <article key={session.id}><h5>Buổi {session.id} · {session.title}</h5><SessionMeta session={session} /></article>)}</div>}
           </div>
         </div>

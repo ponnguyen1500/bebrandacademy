@@ -33,7 +33,7 @@ test('every former page hash is gated, including hash queries from old CTAs', ()
     const result = resolveTalkshowLocation({
       pathname: '/', hash: `#${path}?topic=course&session=03&plan=group`,
     });
-    assert.equal(result.section, path === '/talkshow/02' ? 'sap-dien-ra' : 'tong-quan', path);
+    assert.equal(result.section, path === '/talkshow/02' ? 'da-dien-ra' : 'tong-quan', path);
     assert.equal(result.url, `/${sectionHref(result.section)}`, path);
     assert.ok(!/[?&](topic|session|plan)=/.test(result.url), path);
   }
@@ -43,7 +43,7 @@ test('all former direct paths enter the one public page with campaign attributio
   for (const path of [...pagePaths, '/PREVIEW-WITHOUT-NPM.html', '/PREVIEW-SCREENSHOT.jpg']) {
     const result = resolveTalkshowLocation({ pathname: path, search: '?utm_source=facebook&utm_campaign=Talkshow%205&x=1&x=2' });
     assert.ok(result.url.startsWith('/?utm_source=facebook&utm_campaign=Talkshow%205&x=1&x=2#/talkshow'), path);
-    assert.equal(result.section, path === '/talkshow/02' ? 'sap-dien-ra' : 'tong-quan', path);
+    assert.equal(result.section, path === '/talkshow/02' ? 'da-dien-ra' : 'tong-quan', path);
     assert.equal(result.redirected, true, path);
   }
 });
@@ -58,7 +58,7 @@ test('all historical hash aliases resolve to the Talkshow overview', () => {
 
 test('old session detail URLs land on the matching past or upcoming section', () => {
   for (const number of ['01', '02', '03', '04', '05']) {
-    const section = number === '01' ? 'da-dien-ra' : 'sap-dien-ra';
+    const section = ['01', '02'].includes(number) ? 'da-dien-ra' : 'sap-dien-ra';
     for (const location of [
       { hash: `#/talkshow/${number}?topic=talkshow&plan=single` },
       { pathname: `/talkshow/${number}` },

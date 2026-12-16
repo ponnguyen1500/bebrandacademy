@@ -57,7 +57,7 @@ export function resolveTalkshowLocation({ pathname = '/', search = '', hash = ''
     if (SECTIONS.has(candidate)) section = candidate;
   } else {
     const event = path.match(/^\/talkshow\/0?([1-5])$/);
-    if (event) section = event[1] === '1' ? 'da-dien-ra' : 'sap-dien-ra';
+    if (event) section = ['1', '2'].includes(event[1]) ? 'da-dien-ra' : 'sap-dien-ra';
   }
 
   const url = `/${preservedSearch(search)}${sectionHref(section)}`;
