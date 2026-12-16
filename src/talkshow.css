@@ -87,10 +87,11 @@
 .bb-logistics { margin-bottom: 0; font-size: .9375rem; }
 .bb-recap { padding-top: 18px; }
 .bb-recap-grid { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; gap: 42px; }
+.bb-recap-grid + .bb-recap-grid { margin-top: 32px; border-top: 1px solid var(--bb-rule); padding-top: 32px; }
 .bb-recap-gallery { --bb-gallery-control-surface: var(--cream); width: 100%; min-width: 0; }
 .bb-gallery-stage { position: relative; min-width: 0; margin-inline: 22px; }
-.bb-gallery-stage > #talkshow-recap-image { display: grid; place-items: center; width: 100%; min-width: 0; aspect-ratio: 16 / 9; }
-.bb-gallery-stage .bb-talkshow-image { display: grid; place-items: center; height: 100%; }
+.bb-gallery-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; }
+.bb-gallery-frame .bb-talkshow-image { position: absolute; inset: 0; height: 100%; }
 .bb-gallery-stage .bb-talkshow-image img { width: 100%; height: 100%; object-fit: contain; }
 .bb-gallery-placeholder { display: grid; place-items: center; align-content: center; width: 100%; height: 100%; min-width: 0; padding: 16px; border: 1px dashed var(--bb-rule); background: var(--bb-surface); color: var(--bb-muted); text-align: center; font: 600 .875rem/1.5 var(--headline); }
 .bb-gallery-placeholder small { display: block; margin-top: 5px; font-size: .75rem; font-weight: 500; }

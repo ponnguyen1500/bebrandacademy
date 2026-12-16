@@ -165,7 +165,7 @@ export const talkshowContent = {
       ],
       "guestNote": null,
       "mode": "Online qua Zoom",
-      "sourceStatus": "upcoming",
+      "sourceStatus": "past",
       "sourceCells": [
         "E4",
         "D2",
@@ -266,55 +266,125 @@ export const talkshowContent = {
       }
     }
   ],
-  "recap": {
-    "sessionId": "01",
-    "paragraphs": [
-      "Buổi Talkshow đầu tiên, hai speaker đã tập trung làm rõ định nghĩa, vai trò và mối liên kết giữa Branding & Performance trong hoạt động Marketing của doanh nghiệp.",
-      "Thông qua chia sẻ của diễn giả và các case study thực tế, người tham gia nhìn nhận rõ hơn cách Branding và Performance bổ trợ nhau, thay vì đánh giá là hai hoạt động riêng lẻ."
-    ],
-    "sourceCells": [
-      "E5"
-    ],
-    "highlights": {
+  "recaps": [
+    {
+      "sessionId": "01",
       "paragraphs": [
-        [
-          "định nghĩa, vai trò và mối liên kết giữa Branding & Performance"
-        ],
-        [
-          "Branding và Performance bổ trợ nhau"
+        "Buổi Talkshow đầu tiên, hai speaker đã tập trung làm rõ định nghĩa, vai trò và mối liên kết giữa Branding & Performance trong hoạt động Marketing của doanh nghiệp.",
+        "Thông qua chia sẻ của diễn giả và các case study thực tế, người tham gia nhìn nhận rõ hơn cách Branding và Performance bổ trợ nhau, thay vì đánh giá là hai hoạt động riêng lẻ."
+      ],
+      "sourceCells": [
+        "E5"
+      ],
+      "highlights": {
+        "paragraphs": [
+          [
+            "định nghĩa, vai trò và mối liên kết giữa Branding & Performance"
+          ],
+          [
+            "Branding và Performance bổ trợ nhau"
+          ]
         ]
+      },
+      "images": [
+        {
+          "id": "recap-01-1",
+          "label": "poster buổi 01",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-01-recap-1.webp",
+          "alt": "Poster buổi 01 — Branding & Performance: Hiểu đúng & Tối ưu chuyển đổi, với Đặng Bảo Nhân và Ni Nguyễn.",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "id": "recap-01-2",
+          "label": "ảnh recap 2 của buổi 01",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-01-recap.png",
+          "alt": "Ảnh chụp màn hình buổi Talkshow 01 trên Zoom với diễn giả và người tham dự.",
+          "width": 1512,
+          "height": 850,
+          "sourceCells": [
+            "D5"
+          ]
+        },
+        {
+          "id": "recap-01-3",
+          "label": "ảnh recap 3 của buổi 01",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-01-recap-3.webp",
+          "alt": "Buổi 01 trên Zoom với slide minh họa bằng hình ảnh tảng băng về khách hàng mới và khách hàng trung thành.",
+          "width": 1808,
+          "height": 1017
+        },
+        {
+          "id": "recap-01-4",
+          "label": "ảnh recap 4 của buổi 01",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-01-recap-4.webp",
+          "alt": "Buổi 01 trên Zoom với bảng minh họa chi phí quảng cáo theo tỷ giá USD.",
+          "width": 1808,
+          "height": 1017
+        }
       ]
     },
-    "images": [
-      {
-        "id": "recap-01",
-        "label": "Ảnh recap buổi 01",
-        "ratio": "16:9",
-        "src": "/images/talkshow/session-01-recap.png",
-        "alt": "Ảnh chụp màn hình buổi Talkshow 01 trên Zoom với diễn giả và người tham dự.",
-        "width": 1512,
-        "height": 850,
-        "sourceCells": [
-          "D5"
+    {
+      "sessionId": "02",
+      "paragraphs": [
+        "Tại Buổi Talkshow thứ hai, diễn giả Ni Nguyễn đã tập trung làm rõ những hiểu lầm thường gặp và bức tranh chung của Branding, cùng các nền tảng quan trọng trong quá trình xây dựng thương hiệu.",
+        "Thông qua các nội dung về Brand Set-up, Brand Process và SMART, người tham gia hiểu rõ hơn cách xây dựng, vận hành và phát triển thương hiệu một cách có định hướng và nhất quán."
+      ],
+      "highlights": {
+        "paragraphs": [
+          [
+            "những hiểu lầm thường gặp và bức tranh chung của Branding"
+          ],
+          [
+            "Brand Set-up, Brand Process và SMART",
+            "xây dựng, vận hành và phát triển thương hiệu"
+          ]
         ]
       },
-      {
-        "id": "recap-02",
-        "label": "Ảnh recap 02",
-        "ratio": "16:9"
-      },
-      {
-        "id": "recap-03",
-        "label": "Ảnh recap 03",
-        "ratio": "16:9"
-      },
-      {
-        "id": "recap-04",
-        "label": "Ảnh recap 04",
-        "ratio": "16:9"
-      }
-    ]
-  },
+      "images": [
+        {
+          "id": "recap-02-1",
+          "label": "poster buổi 02",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-02-recap-1.webp",
+          "alt": "Poster buổi 02 — Branding Foundation: Phía sau một thương hiệu được lựa chọn, với Ni Nguyễn.",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "id": "recap-02-2",
+          "label": "ảnh recap 2 của buổi 02",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-02-recap-2.webp",
+          "alt": "Diễn giả Ni Nguyễn và người tham dự buổi Talkshow 02 trên Zoom.",
+          "width": 1584,
+          "height": 891
+        },
+        {
+          "id": "recap-02-3",
+          "label": "ảnh recap 3 của buổi 02",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-02-recap-3.webp",
+          "alt": "Ni Nguyễn trình bày định nghĩa cơ bản về Branding trong buổi 02.",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "id": "recap-02-4",
+          "label": "ảnh recap 4 của buổi 02",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-02-recap-4.webp",
+          "alt": "Slide buổi 02 về lý do cần quản trị thương hiệu và những nội dung cần quản trị.",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    }
+  ],
   "benefits": [
     {
       "id": "learning-materials",
