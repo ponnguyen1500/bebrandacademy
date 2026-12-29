@@ -65,7 +65,7 @@ function PaymentDetails({ offer, fields, PaymentQr }) {
       </div>
       <p className="bb-reg-help bb-reg-check-note">Vui lòng kiểm tra tên người nhận, số tiền và nội dung chuyển khoản trong ứng dụng ngân hàng. BTC sẽ đối soát thanh toán trước khi gửi email xác nhận.</p>
     </> : <>
-      <p>{offer.plan === 'group' ? 'Để lại thông tin và buổi bạn quan tâm. BTC sẽ liên hệ xác nhận số lượng thành viên và mức ưu đãi trước khi bạn chuyển khoản.' : offer.session === '05' ? 'Để lại thông tin để nhận lịch và hướng dẫn tham dự buổi 05 khi chương trình được công bố.' : 'Để lại thông tin, Bê Brand sẽ hỗ trợ bạn chọn buổi hoặc hình thức tham gia phù hợp.'}</p>
+      <p>{offer.plan === 'group' ? 'Để lại thông tin và buổi bạn quan tâm. BTC sẽ liên hệ xác nhận số lượng thành viên và mức ưu đãi trước khi bạn chuyển khoản.' : offer.session === '05' ? 'Để lại thông tin để nhận hướng dẫn tham dự buổi 05.' : 'Để lại thông tin, Bê Brand sẽ hỗ trợ bạn chọn buổi hoặc hình thức tham gia phù hợp.'}</p>
       <p className="bb-reg-help">Bạn chưa cần chuyển khoản ở bước này.</p>
     </>}
   </aside>;
@@ -117,8 +117,9 @@ export default function TalkshowRegistration({ selection, onSelectionChange, upc
     return { id: `registration-${name}`, name, value: fields[name], onChange: event => edit(name, event.target.value), disabled: pending, 'aria-invalid': Boolean(errors[name]), 'aria-describedby': errors[name] ? `registration-${name}-error` : undefined, ...extra };
   }
 
+  const singleSessionAvailable = upcoming.some(session => session.id === selection.session && session.canRegisterSingle);
+
   function choosePlan(plan) {
-    const singleSessionAvailable = upcoming.some(session => session.id === selection.session && session.sourceStatus !== 'tba');
     onSelectionChange({ plan, session: plan === 'series' || (plan === 'single' && !singleSessionAvailable) ? '' : selection.session });
   }
 
@@ -128,8 +129,11 @@ export default function TalkshowRegistration({ selection, onSelectionChange, upc
     const registrationId = attempt.current?.registrationId || crypto.randomUUID();
     const payload = { registrationId, ...fields, ...currentSelection };
     const validation = validateRegistration(payload);
-    if (!validation.ok) {
-      setErrors(validation.errors || {});
+    const unavailable = currentSelection.plan === 'single' && !singleSessionAvailable;
+    if (!validation.ok || unavailable) {
+      setErrors(unavailable
+        ? { ...validation.errors, session: 'Vui lòng chọn một buổi đang mở đăng ký vé lẻ.' }
+        : validation.errors);
       setSubmitError('Bạn kiểm tra lại các thông tin được đánh dấu bên dưới nhé.');
       return;
     }
@@ -209,7 +213,7 @@ export default function TalkshowRegistration({ selection, onSelectionChange, upc
               {selection.plan !== 'series' && <Field name="session" label="Buổi bạn quan tâm" error={errors.session} optional={selection.plan !== 'single'}>
                 <span className="bb-select-wrap"><select id="registration-session" name="session" required={selection.plan === 'single'} value={selection.session} onChange={event => onSelectionChange({ ...selection, session: event.target.value })} aria-invalid={Boolean(errors.session)} aria-describedby={errors.session ? 'registration-session-error' : undefined}>
                   <option value="">{selection.plan === 'single' ? 'Chọn buổi tham dự' : 'Chưa chọn buổi'}</option>
-                  {upcoming.filter(session => selection.plan !== 'single' || session.sourceStatus !== 'tba').map(session => <option key={session.id} value={session.id}>Buổi {session.id}{session.dateISO ? ` · ${session.dateISO.split('-').reverse().join('/')}` : ' · Nhận thông tin khi công bố'}</option>)}
+                  {upcoming.filter(session => selection.plan !== 'single' || session.canRegisterSingle).map(session => <option key={session.id} value={session.id}>Buổi {session.id}{session.dateISO ? ` · ${session.dateISO.split('-').reverse().join('/')}` : ' · Nhận thông tin khi công bố'}</option>)}
                 </select><ChevronDown size={18} aria-hidden="true" /></span>
               </Field>}
             </div>

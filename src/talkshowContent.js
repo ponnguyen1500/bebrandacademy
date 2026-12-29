@@ -33,6 +33,17 @@ export const talkshowContent = {
           "faq",
           "*.highlights"
         ]
+      },
+      {
+        "date": "2026-12-29",
+        "source": "Update website BÊ",
+        "fields": [
+          "series.image",
+          "sessions.03",
+          "sessions.04",
+          "sessions.05",
+          "recaps"
+        ]
       }
     ],
     "formattingDocument": "https://docs.google.com/document/d/1FNkhSbEUA6eTd6mx_MhIge6mdeQTcyj9S2FA4eT7KU0/edit?tab=t.0",
@@ -49,13 +60,14 @@ export const talkshowContent = {
     "image": {
       "label": "Key visual chuỗi Talkshow",
       "ratio": "4:3",
-      "src": "/images/talkshow/series-key-visual-20261205.webp",
-      "alt": "Key visual chuỗi Talkshow Branding & Performance Foundation với hành trình 5 buổi.",
+      "src": "/images/talkshow/series-key-visual-20261229.webp",
+      "alt": "Lộ trình Branding & Performance Foundation gồm 5 buổi. Buổi 04 ngày 09/01/2027 và buổi 05 ngày 23/01/2027.",
       "width": 4688,
       "height": 3516,
       "sourceCells": [
         "D2"
-      ]
+      ],
+      "displaySrc": "/images/talkshow/series-key-visual-20261229-display.webp"
     },
     "sourceCells": [
       "E2"
@@ -188,11 +200,11 @@ export const talkshowContent = {
       "endTime": "17:00",
       "timeZone": "Asia/Ho_Chi_Minh",
       "speakers": [
-        "Bảo Nhân"
+        "Đặng Bảo Nhân"
       ],
       "guestNote": null,
       "mode": "Online qua Zoom",
-      "sourceStatus": "upcoming",
+      "sourceStatus": "past",
       "sourceCells": [
         "E4",
         "D2",
@@ -210,7 +222,7 @@ export const talkshowContent = {
     {
       "id": "04",
       "title": "Branding & Performance: Chơi game kinh doanh, chiến thuật hay may rủi",
-      "dateISO": "2026-12-26",
+      "dateISO": "2027-01-09",
       "startTime": "14:00",
       "endTime": "17:00",
       "timeZone": "Asia/Ho_Chi_Minh",
@@ -229,18 +241,19 @@ export const talkshowContent = {
       "poster": {
         "label": "poster buổi 04",
         "ratio": "1:1",
-        "src": "/images/talkshow/session-04-poster-20261208.webp",
-        "alt": "Poster buổi 04 — Branding & Performance: Chơi game kinh doanh, chiến thuật hay may rủi, diễn giả Ni Nguyễn và Đặng Bảo Nhân, ngày 26/12/2026.",
-        "width": 1500,
-        "height": 1500
+        "src": "/images/talkshow/session-04-poster-20261229.webp",
+        "alt": "Poster buổi 04 — Branding & Performance: Chơi game kinh doanh, chiến thuật hay may rủi, với Ni Nguyễn và Đặng Bảo Nhân, 14:00–17:00 ngày 09/01/2027.",
+        "width": 4688,
+        "height": 4688,
+        "displaySrc": "/images/talkshow/session-04-poster-20261229-display.webp"
       }
     },
     {
       "id": "05",
       "title": "Special Offline: Chủ đề sẽ được công bố sau",
-      "dateISO": null,
-      "startTime": null,
-      "endTime": null,
+      "dateISO": "2027-01-23",
+      "startTime": "14:00",
+      "endTime": "17:00",
       "timeZone": "Asia/Ho_Chi_Minh",
       "speakers": [
         "Ni Nguyễn",
@@ -248,7 +261,7 @@ export const talkshowContent = {
       ],
       "guestNote": "2 khách mời là chủ doanh nghiệp SME và Corporate",
       "mode": "Offline HCM & Livestream Zoom",
-      "sourceStatus": "tba",
+      "sourceStatus": "upcoming",
       "sourceCells": [
         "E4",
         "D2",
@@ -259,10 +272,11 @@ export const talkshowContent = {
       "poster": {
         "label": "poster buổi 05",
         "ratio": "1:1",
-        "src": "/images/talkshow/session-05-poster-20261208.webp",
-        "alt": "Poster buổi 05 — Special Offline cùng Ni Nguyễn, Đặng Bảo Nhân và hai khách mời sẽ được công bố sau.",
-        "width": 1500,
-        "height": 1500
+        "src": "/images/talkshow/session-05-poster-20261229.webp",
+        "alt": "Poster buổi 05 — Special Offline cùng Ni Nguyễn, Đặng Bảo Nhân và hai khách mời, 14:00–17:00 ngày 23/01/2027. Chỉ tặng và không thể mua.",
+        "width": 4688,
+        "height": 4688,
+        "displaySrc": "/images/talkshow/session-05-poster-20261229-display.webp"
       }
     }
   ],
@@ -270,8 +284,8 @@ export const talkshowContent = {
     {
       "sessionId": "01",
       "paragraphs": [
-        "Buổi Talkshow đầu tiên, hai speaker đã tập trung làm rõ định nghĩa, vai trò và mối liên kết giữa Branding & Performance trong hoạt động Marketing của doanh nghiệp.",
-        "Thông qua chia sẻ của diễn giả và các case study thực tế, người tham gia nhìn nhận rõ hơn cách Branding và Performance bổ trợ nhau, thay vì đánh giá là hai hoạt động riêng lẻ."
+        "Buổi Talkshow đầu tiên, hai diễn giả đã tập trung làm rõ định nghĩa, vai trò và mối liên kết giữa Branding & Performance trong hoạt động Marketing của doanh nghiệp.",
+        "Thông qua chia sẻ kinh nghiệm và các case study thực tế, người tham gia nhìn nhận rõ hơn cách Branding và Performance bổ trợ nhau, thay vì đánh giá là hai hoạt động riêng lẻ."
       ],
       "sourceCells": [
         "E5"
@@ -331,7 +345,7 @@ export const talkshowContent = {
     {
       "sessionId": "02",
       "paragraphs": [
-        "Tại Buổi Talkshow thứ hai, diễn giả Ni Nguyễn đã tập trung làm rõ những hiểu lầm thường gặp và bức tranh chung của Branding, cùng các nền tảng quan trọng trong quá trình xây dựng thương hiệu.",
+        "Buổi Talkshow thứ hai, diễn giả đã tập trung làm rõ những hiểu lầm thường gặp và bức tranh chung của Branding, cùng các nền tảng quan trọng trong quá trình xây dựng thương hiệu.",
         "Thông qua các nội dung về Brand Set-up, Brand Process và SMART, người tham gia hiểu rõ hơn cách xây dựng, vận hành và phát triển thương hiệu một cách có định hướng và nhất quán."
       ],
       "highlights": {
@@ -381,6 +395,63 @@ export const talkshowContent = {
           "alt": "Slide buổi 02 về lý do cần quản trị thương hiệu và những nội dung cần quản trị.",
           "width": 1920,
           "height": 1080
+        }
+      ]
+    },
+    {
+      "sessionId": "03",
+      "paragraphs": [
+        "Buổi Talkshow thứ ba, diễn giả đã tập trung làm rõ những hiểu lầm thường gặp và bức tranh chung của Performance, cùng các nền tảng quan trọng trong quá trình triển khai quảng cáo.",
+        "Thông qua các nội dung về Ads, Chăm sóc chuyển đổi, CRM và SMART, người tham gia hiểu rõ hơn cách vận hành và tối ưu hiệu suất gắn với mục tiêu tăng trưởng của doanh nghiệp."
+      ],
+      "highlights": {
+        "paragraphs": [
+          [
+            "những hiểu lầm thường gặp và bức tranh chung của Performance"
+          ],
+          [
+            "Ads, Chăm sóc chuyển đổi, CRM và SMART",
+            "vận hành và tối ưu hiệu suất"
+          ]
+        ]
+      },
+      "images": [
+        {
+          "id": "recap-03-1",
+          "label": "poster buổi 03",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-03-recap-1.webp",
+          "alt": "Poster buổi 03 — Performance Foundation: Phía sau mỗi quyết định tăng trưởng, với Đặng Bảo Nhân.",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "id": "recap-03-2",
+          "label": "ảnh recap 2 của buổi 03",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-03-recap-2.webp",
+          "displaySrc": "/images/talkshow/session-03-recap-2-display.webp",
+          "alt": "Diễn giả Đặng Bảo Nhân và người tham dự buổi Talkshow 03 trên Zoom.",
+          "width": 6000,
+          "height": 3375
+        },
+        {
+          "id": "recap-03-3",
+          "label": "ảnh recap 3 của buổi 03",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-03-recap-3.webp",
+          "alt": "Slide buổi 03 với câu hỏi “Vậy làm Performance là làm cái gì vậy?”",
+          "width": 1819,
+          "height": 1023
+        },
+        {
+          "id": "recap-03-4",
+          "label": "ảnh recap 4 của buổi 03",
+          "ratio": "16:9",
+          "src": "/images/talkshow/session-03-recap-4.webp",
+          "alt": "Bốn mắt xích trong phần trình bày của Đặng Bảo Nhân gồm Content, Ads, Tư vấn và chốt sale, CRM.",
+          "width": 1813,
+          "height": 1020
         }
       ]
     }

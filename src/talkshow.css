@@ -108,8 +108,6 @@
 .bb-gallery-dot:focus-visible { outline: 2px solid var(--bb-accent); outline-offset: 2px; }
 .bb-recap-grid .bb-eyebrow { margin-top: 0; }
 .bb-recap-grid article > p:last-child { margin-bottom: 0; }
-.bb-elapsed { margin-top: 32px; border-top: 1px solid var(--bb-rule); padding-top: 24px; }
-.bb-elapsed h5 { font-size: 1rem; margin-bottom: 0; }
 .bb-benefits, .bb-theme-dark .bb-benefits { --bb-text: var(--cream); --bb-muted: #fff; --bb-accent: #fff; --bb-rule: var(--cream); background: var(--red); color: var(--bb-text); border-color: var(--red); }
 .bb-benefits .bb-eyebrow { color: #fff; }
 .bb-benefit-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; }
