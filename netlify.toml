@@ -203,7 +203,7 @@
 
 [[redirects]]
   from = "/talkshow/03"
-  to = "/#/talkshow?section=sap-dien-ra"
+  to = "/#/talkshow?section=da-dien-ra"
   status = 302
   force = true
 

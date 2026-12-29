@@ -58,7 +58,7 @@ test('all historical hash aliases resolve to the Talkshow overview', () => {
 
 test('old session detail URLs land on the matching past or upcoming section', () => {
   for (const number of ['01', '02', '03', '04', '05']) {
-    const section = ['01', '02'].includes(number) ? 'da-dien-ra' : 'sap-dien-ra';
+    const section = ['01', '02', '03'].includes(number) ? 'da-dien-ra' : 'sap-dien-ra';
     for (const location of [
       { hash: `#/talkshow/${number}?topic=talkshow&plan=single` },
       { pathname: `/talkshow/${number}` },

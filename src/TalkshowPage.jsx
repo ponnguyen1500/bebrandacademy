@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Menu, X, Moon, Sun, ChevronDown, CalendarDays, Clock3, Video, MapPin, ArrowLeft, ArrowRight } from 'lucide-react';
 import { talkshowContent as content } from './talkshowContent.js';
 import { sectionHref } from './talkshowRouting.js';
+import { REGISTRATION_SESSION_IDS } from '../shared/registration.mjs';
 import './talkshow.css';
 import TalkshowRegistration from './TalkshowRegistration.jsx';
 import PaymentQr from './PaymentQr.jsx';
@@ -15,11 +16,11 @@ function formatDate(date) {
   return `${day}/${month}/${year}`;
 }
 
-function scheduleState(session) {
-  if (session.sourceStatus === 'past') return 'past';
-  if (!session.dateISO) return 'tba';
+function isUpcoming(session) {
+  if (session.sourceStatus === 'past') return false;
+  if (!session.dateISO) return true;
   const end = Date.parse(`${session.dateISO}T${session.endTime}:00+07:00`);
-  return Date.now() > end ? 'elapsed' : 'upcoming';
+  return Date.now() <= end;
 }
 
 function SectionLink({ section = 'tong-quan', onNavigate, onSelect, children, ...props }) {
@@ -33,7 +34,7 @@ function SectionLink({ section = 'tong-quan', onNavigate, onSelect, children, ..
 
 function TalkshowImage({ image, priority = false }) {
   return <a className="bb-talkshow-image" href={image.src} target="_blank" rel="noopener noreferrer" aria-label={`Xem ${image.label} kích thước đầy đủ (mở tab mới)`}>
-    <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" />
+    <img src={image.displaySrc || image.src} alt={image.alt} width={image.width} height={image.height} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" />
   </a>;
 }
 
@@ -91,8 +92,10 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [selection, setSelection] = useState({ plan: '', session: '' });
-  const upcoming = content.sessions.filter(session => ['upcoming', 'tba'].includes(scheduleState(session)));
-  const elapsed = content.sessions.filter(session => scheduleState(session) === 'elapsed');
+  const upcoming = content.sessions.filter(isUpcoming).map(session => ({
+    ...session,
+    canRegisterSingle: Boolean(session.dateISO) && REGISTRATION_SESSION_IDS.includes(session.id),
+  }));
 
   useEffect(() => setMenuOpen(false), [activeSection]);
   useEffect(() => {
@@ -103,8 +106,8 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
   }, [menuOpen]);
 
   const go = section => { setMenuOpen(false); onNavigate(section); };
-  const selectPlan = plan => setSelection(current => ({ plan, session: plan === 'series' || (plan === 'single' && !upcoming.some(session => session.id === current.session && session.sourceStatus !== 'tba')) ? '' : current.session }));
-  const registerFor = session => setSelection({ plan: session.sourceStatus === 'tba' ? '' : 'single', session: session.id });
+  const selectPlan = plan => setSelection(current => ({ plan, session: plan === 'series' || (plan === 'single' && !upcoming.some(session => session.id === current.session && session.canRegisterSingle)) ? '' : current.session }));
+  const registerFor = session => setSelection({ plan: session.canRegisterSingle ? 'single' : '', session: session.id });
 
   return <div className={`talkshow-site${dark ? ' bb-theme-dark' : ''}`}>
     <a className="bb-skip" href={sectionHref('tong-quan')} onClick={event => {
@@ -179,12 +182,12 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
                 </div>
                 <div className="bb-session-number"><span>Buổi</span>{session.id}</div>
                 <div className="bb-session-content">
-                  <span className="bb-status">{session.sourceStatus === 'tba' ? 'Sẽ công bố lịch' : 'Sắp diễn ra'}</span>
+                  <span className="bb-status">{session.dateISO ? 'Sắp diễn ra' : 'Sẽ công bố lịch'}</span>
                   <h4>{session.title}</h4>
                   <SessionMeta session={session} />
                   <p className="bb-speakers"><strong>Diễn giả:</strong> {session.speakers.join(' & ')}{session.guestNote && <> cùng {session.guestNote}</>}</p>
                 </div>
-                <SectionLink className="bb-button bb-button-outline" section="dang-ky" onNavigate={go} onSelect={() => registerFor(session)} aria-label={`${session.sourceStatus === 'tba' ? 'Nhận thông tin' : 'Đăng ký'} buổi ${session.id}`}>{session.sourceStatus === 'tba' ? 'Nhận thông tin' : 'Đăng ký buổi này'}</SectionLink>
+                <SectionLink className="bb-button bb-button-outline" section="dang-ky" onNavigate={go} onSelect={() => registerFor(session)} aria-label={`${session.canRegisterSingle ? 'Đăng ký' : 'Nhận thông tin'} buổi ${session.id}`}>{session.canRegisterSingle ? 'Đăng ký buổi này' : 'Nhận thông tin'}</SectionLink>
               </article>)}
               {!upcoming.length && <p>Lịch chương trình tiếp theo sẽ được công bố tại đây.</p>}
             </div>
@@ -205,7 +208,6 @@ export default function TalkshowPage({ activeSection, onNavigate }) {
                 </article>
               </div>;
             })}
-            {elapsed.length > 0 && <div className="bb-elapsed"><h4>Lịch đã qua</h4>{elapsed.map(session => <article key={session.id}><h5>Buổi {session.id} · {session.title}</h5><SessionMeta session={session} /></article>)}</div>}
           </div>
         </div>
       </section>
