@@ -296,6 +296,7 @@ export const talkshowContent = {
             "định nghĩa, vai trò và mối liên kết giữa Branding & Performance"
           ],
           [
+            "kinh nghiệm và các case study thực tế",
             "Branding và Performance bổ trợ nhau"
           ]
         ]
